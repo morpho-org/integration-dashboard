@@ -32,7 +32,7 @@ test('morpho-sdk is pinned to a release whose defaults are 90%', () => {
 });
 
 test('public allocator targets come from the SDK, not a local constant', () => {
-  assert.match(publicAllocator, /from "@morpho-org\/morpho-sdk\/constants";/);
+  assert.match(publicAllocator, /from (['"])@morpho-org\/morpho-sdk\/constants\1;/);
   assert.match(
     publicAllocator,
     /DEFAULT_SUPPLY_TARGET_UTILIZATION =\s*\n?\s*SDK_DEFAULT_SUPPLY_TARGET_UTILIZATION;/,
@@ -66,7 +66,7 @@ test('every reallocation call pins both the supply target and the withdrawal cei
 test('rate verification uses the SDK supply target', () => {
   assert.match(
     verificationScript,
-    /import \{ DEFAULT_SUPPLY_TARGET_UTILIZATION \} from "@morpho-org\/morpho-sdk\/constants";/,
+    /import\s*\{\s*DEFAULT_SUPPLY_TARGET_UTILIZATION\s*\}\s*from\s*(['"])@morpho-org\/morpho-sdk\/constants\1;/,
   );
   assert.doesNotMatch(
     verificationScript,
