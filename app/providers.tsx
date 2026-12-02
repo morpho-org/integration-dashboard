@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { RainbowKitProvider } from "@rainbow-me/rainbowkit";
-import "@rainbow-me/rainbowkit/styles.css";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import React, { useState, useEffect } from "react";
-import { WagmiProvider, type Config } from "wagmi";
+import { RainbowKitProvider } from '@rainbow-me/rainbowkit';
+import '@rainbow-me/rainbowkit/styles.css';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import React, { useState, useEffect } from 'react';
+import { WagmiProvider, type Config } from 'wagmi';
 
 /**
  * Root Providers component for the application.
@@ -35,19 +35,19 @@ export function Providers({ children }: { children: React.ReactNode }) {
             retry: 1,
           },
         },
-      })
+      }),
   );
 
   // Dynamically import wagmi config only on client side
   useEffect(() => {
-    import("../src/wagmi")
+    import('../src/wagmi')
       .then((module) => {
         setWagmiConfig(module.config);
         setMounted(true);
       })
       .catch((error) => {
-        console.error("Failed to load wallet configuration:", error);
-        setLoadError("Failed to initialize wallet connection. Please refresh the page.");
+        console.error('Failed to load wallet configuration:', error);
+        setLoadError('Failed to initialize wallet connection. Please refresh the page.');
         setMounted(true);
       });
   }, []);
@@ -77,9 +77,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>
-        <RainbowKitProvider>
-          {children}
-        </RainbowKitProvider>
+        <RainbowKitProvider>{children}</RainbowKitProvider>
       </QueryClientProvider>
     </WagmiProvider>
   );

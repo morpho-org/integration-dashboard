@@ -1,27 +1,25 @@
+import type { ReallocationData } from '@morpho-org/morpho-sdk/entities';
+
+import '@morpho-org/blue-sdk-viem/lib/augment';
 import {
-    getChainAddresses,
-    Market,
-    MarketId,
-    MarketParams,
-    MathLib
-} from "@morpho-org/blue-sdk";
-import "@morpho-org/blue-sdk-viem/lib/augment";
-import { LiquidityLoader } from "@morpho-org/liquidity-sdk-viem";
-import { computeReallocations, type VaultReallocation } from "@morpho-org/morpho-sdk";
+  getChainAddresses,
+  Market,
+  type MarketId,
+  type MarketParams,
+  MathLib,
+} from '@morpho-org/blue-sdk';
+import { LiquidityLoader } from '@morpho-org/liquidity-sdk-viem';
+import { computeReallocations, type VaultReallocation } from '@morpho-org/morpho-sdk';
 import {
-    DEFAULT_SUPPLY_TARGET_UTILIZATION as SDK_DEFAULT_SUPPLY_TARGET_UTILIZATION,
-    DEFAULT_WITHDRAWAL_TARGET_UTILIZATION as SDK_DEFAULT_WITHDRAWAL_TARGET_UTILIZATION
-} from "@morpho-org/morpho-sdk/constants";
-import type { ReallocationData } from "@morpho-org/morpho-sdk/entities";
-import {
-    createClient,
-    formatUnits,
-    parseEther
-} from "viem";
-import { getBlock } from "viem/actions";
-import { getChainConfig } from "../config/chains";
-import { fetchMarketTargets } from "../fetchers/fetchApiTargets";
-import { createProxyTransport } from "../utils/client";
+  DEFAULT_SUPPLY_TARGET_UTILIZATION as SDK_DEFAULT_SUPPLY_TARGET_UTILIZATION,
+  DEFAULT_WITHDRAWAL_TARGET_UTILIZATION as SDK_DEFAULT_WITHDRAWAL_TARGET_UTILIZATION,
+} from '@morpho-org/morpho-sdk/constants';
+import { createClient, formatUnits, parseEther } from 'viem';
+import { getBlock } from 'viem/actions';
+
+import { getChainConfig } from '../config/chains';
+import { fetchMarketTargets } from '../fetchers/fetchApiTargets';
+import { createProxyTransport } from '../utils/client';
 
 /**
  * The default target utilization above which the shared liquidity algorithm is triggered (scaled by WAD).
@@ -29,15 +27,13 @@ import { createProxyTransport } from "../utils/client";
  * Re-exported from the SDK so the dashboard tracks the single source of truth instead of
  * pinning its own copy.
  */
-export const DEFAULT_SUPPLY_TARGET_UTILIZATION =
-  SDK_DEFAULT_SUPPLY_TARGET_UTILIZATION;
+export const DEFAULT_SUPPLY_TARGET_UTILIZATION = SDK_DEFAULT_SUPPLY_TARGET_UTILIZATION;
 
 /**
  * The default maximum utilization a source market may reach when the shared liquidity
  * algorithm withdraws from it (scaled by WAD). Also sourced from the SDK.
  */
-export const DEFAULT_MAX_WITHDRAWAL_UTILIZATION =
-  SDK_DEFAULT_WITHDRAWAL_TARGET_UTILIZATION;
+export const DEFAULT_MAX_WITHDRAWAL_UTILIZATION = SDK_DEFAULT_WITHDRAWAL_TARGET_UTILIZATION;
 
 const REALLOCATION_SIMULATION_DELAY = 3600n;
 
@@ -47,7 +43,7 @@ const REALLOCATION_SIMULATION_DELAY = 3600n;
  */
 function toWadBigInt(value: number | bigint | undefined): bigint {
   if (value === undefined) return 0n;
-  if (typeof value === "bigint") return value;
+  if (typeof value === 'bigint') return value;
   return BigInt(Math.floor(value * 1e18));
 }
 
@@ -159,13 +155,13 @@ export interface ReallocationResult {
     value: string;
   };
   reason?: {
-    type: "success" | "error";
+    type: 'success' | 'error';
     message: string;
   };
 }
 
 // For displaying metrics across multiple markets efficiently, use the API
-const API_URL = "https://blue-api.morpho.org/graphql";
+const API_URL = 'https://blue-api.morpho.org/graphql';
 const MARKET_QUERY = `
 query MarketByUniqueKeyReallocatable($uniqueKey: String!, $chainId: Int!) {
   marketByUniqueKey: marketById(marketId: $uniqueKey, chainId: $chainId) {
@@ -250,7 +246,7 @@ async function initializeClientAndLoader(chainId: number) {
     config,
     loader: new LiquidityLoader(client, {
       maxWithdrawalUtilization: {},
-      defaultMaxWithdrawalUtilization: parseEther("1"),
+      defaultMaxWithdrawalUtilization: parseEther('1'),
     }),
   };
 }
@@ -258,7 +254,7 @@ async function initializeClientAndLoader(chainId: number) {
 function parseOptionalBigInt(value: bigint | string | null | undefined) {
   if (value == null) return undefined;
   try {
-    return typeof value === "bigint" ? value : BigInt(value);
+    return typeof value === 'bigint' ? value : BigInt(value);
   } catch {
     return undefined;
   }
@@ -266,8 +262,8 @@ function parseOptionalBigInt(value: bigint | string | null | undefined) {
 
 async function fetchMarketMetricsFromAPI(marketId: MarketId, chainId: number) {
   const response = await fetch(API_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       query: MARKET_QUERY,
       variables: { uniqueKey: marketId, chainId },
@@ -288,15 +284,13 @@ async function fetchMarketMetricsFromAPI(marketId: MarketId, chainId: number) {
       allocationMarket: AllocationMarket;
     }>;
   }
-  const data = await response.json() as { data?: { marketByUniqueKey?: MarketAPIData } };
+  const data = (await response.json()) as { data?: { marketByUniqueKey?: MarketAPIData } };
   const marketData = data?.data?.marketByUniqueKey;
 
-  if (!marketData) throw new Error("Market data not found");
+  if (!marketData) throw new Error('Market data not found');
 
   // Convert decimal utilization to WAD-scaled bigint
-  const utilizationWad = BigInt(
-    Math.floor(marketData.state.utilization * 1e18)
-  );
+  const utilizationWad = BigInt(Math.floor(marketData.state.utilization * 1e18));
 
   return {
     utilization: utilizationWad, // Now WAD-scaled
@@ -310,12 +304,11 @@ async function fetchMarketMetricsFromAPI(marketId: MarketId, chainId: number) {
     lltv: BigInt(marketData.lltv),
     targetBorrowUtilization: parseOptionalBigInt(marketData.targetBorrowUtilization),
     targetWithdrawUtilization: parseOptionalBigInt(marketData.targetWithdrawUtilization),
-    publicAllocatorSharedLiquidity:
-      marketData.publicAllocatorSharedLiquidity.map((item) => ({
-        assets: item.assets,
-        vault: { address: item.vault.address, name: item.vault.name || item.vault.address },
-        allocationMarket: item.allocationMarket,
-      })),
+    publicAllocatorSharedLiquidity: marketData.publicAllocatorSharedLiquidity.map((item) => ({
+      assets: item.assets,
+      vault: { address: item.vault.address, name: item.vault.name || item.vault.address },
+      allocationMarket: item.allocationMarket,
+    })),
   };
 }
 
@@ -329,16 +322,16 @@ async function fetchMarketData(loader: LiquidityLoader, marketId: MarketId) {
 
 function getSupplyTargetUtilization(
   marketId: MarketId,
-  supplyTargetUtilization: Record<MarketId, bigint | undefined>
+  supplyTargetUtilization: Record<MarketId, bigint | undefined>,
 ) {
   return supplyTargetUtilization[marketId] ?? DEFAULT_SUPPLY_TARGET_UTILIZATION;
 }
 
 function mergeApiMarketTargets(
   marketId: MarketId,
-  apiMetrics: ReallocationResult["apiMetrics"],
+  apiMetrics: ReallocationResult['apiMetrics'],
   supplyTargetUtilization: Record<MarketId, bigint | undefined>,
-  maxWithdrawalUtilization: Record<MarketId, bigint | undefined>
+  maxWithdrawalUtilization: Record<MarketId, bigint | undefined>,
 ) {
   const mergedSupplyTargetUtilization = { ...supplyTargetUtilization };
   const mergedMaxWithdrawalUtilization = { ...maxWithdrawalUtilization };
@@ -352,11 +345,9 @@ function mergeApiMarketTargets(
 
   for (const { allocationMarket } of apiMetrics.publicAllocatorSharedLiquidity) {
     const allocationMarketId = allocationMarket.uniqueKey as MarketId;
-    const targetBorrowUtilization = parseOptionalBigInt(
-      allocationMarket.targetBorrowUtilization
-    );
+    const targetBorrowUtilization = parseOptionalBigInt(allocationMarket.targetBorrowUtilization);
     const targetWithdrawUtilization = parseOptionalBigInt(
-      allocationMarket.targetWithdrawUtilization
+      allocationMarket.targetWithdrawUtilization,
     );
 
     if (targetBorrowUtilization != null) {
@@ -376,7 +367,7 @@ function mergeApiMarketTargets(
 function getMaxBorrowWithoutReallocation(market: Market, supplyTargetUtilization: bigint) {
   return MathLib.zeroFloorSub(
     MathLib.wMulUp(supplyTargetUtilization, market.totalSupplyAssets),
-    market.totalBorrowAssets
+    market.totalBorrowAssets,
   );
 }
 
@@ -384,15 +375,15 @@ function getTotalReallocated(reallocations: readonly VaultReallocation[]) {
   return reallocations.reduce(
     (acc, reallocation) =>
       acc + reallocation.withdrawals.reduce((sum, withdrawal) => sum + withdrawal.amount, 0n),
-    0n
+    0n,
   );
 }
 
 function getWithdrawalsPerVault(
   reallocations: readonly VaultReallocation[],
-  startState: ReallocationData
+  startState: ReallocationData,
 ): ProcessedWithdrawals {
-  const withdrawalsPerVault: ProcessedWithdrawals["withdrawalsPerVault"] = {};
+  const withdrawalsPerVault: ProcessedWithdrawals['withdrawalsPerVault'] = {};
   let totalReallocated = 0n;
 
   for (const reallocation of reallocations) {
@@ -416,8 +407,7 @@ function getSourceReallocatedAmounts(withdrawals: ProcessedWithdrawals) {
   const amounts: Record<MarketId, bigint> = {};
   for (const vaultWithdrawals of Object.values(withdrawals.withdrawalsPerVault)) {
     for (const withdrawal of vaultWithdrawals) {
-      amounts[withdrawal.marketId] =
-        (amounts[withdrawal.marketId] ?? 0n) + withdrawal.amount;
+      amounts[withdrawal.marketId] = (amounts[withdrawal.marketId] ?? 0n) + withdrawal.amount;
     }
   }
   return amounts;
@@ -448,7 +438,7 @@ function applyWithdraw(market: Market, amount: bigint, timestamp: bigint) {
 export async function compareAndReallocate(
   marketId: MarketId,
   chainId: number,
-  requestedLiquidity: bigint
+  requestedLiquidity: bigint,
 ): Promise<ReallocationResult> {
   return fetchMarketSimulationBorrow(marketId, chainId, requestedLiquidity);
 }
@@ -456,7 +446,7 @@ export async function compareAndReallocate(
 export async function fetchMarketSimulationBorrow(
   marketId: MarketId,
   chainId: number,
-  requestedLiquidity: bigint
+  requestedLiquidity: bigint,
 ): Promise<ReallocationResult> {
   const result: ReallocationResult = {
     requestedLiquidity,
@@ -468,9 +458,9 @@ export async function fetchMarketSimulationBorrow(
       reallocatableLiquidity: 0n,
       decimals: 0,
       priceUsd: 0,
-      symbol: "",
-      loanAsset: { address: "", symbol: "" },
-      collateralAsset: { address: "", symbol: "" },
+      symbol: '',
+      loanAsset: { address: '', symbol: '' },
+      collateralAsset: { address: '', symbol: '' },
       lltv: 0n,
       publicAllocatorSharedLiquidity: [],
     },
@@ -478,11 +468,8 @@ export async function fetchMarketSimulationBorrow(
 
   try {
     const { client, loader } = await initializeClientAndLoader(chainId);
-    const {
-      supplyTargetUtilization,
-      maxWithdrawalUtilization,
-      reallocatableVaults,
-    } = await fetchMarketTargets(chainId);
+    const { supplyTargetUtilization, maxWithdrawalUtilization, reallocatableVaults } =
+      await fetchMarketTargets(chainId);
 
     const [apiMetrics, market, block] = await Promise.all([
       fetchMarketMetricsFromAPI(marketId, chainId),
@@ -497,8 +484,8 @@ export async function fetchMarketSimulationBorrow(
 
     if (!rpcData || !rpcData.startState) {
       result.reason = {
-        type: "error",
-        message: "Market data unavailable",
+        type: 'error',
+        message: 'Market data unavailable',
       };
       return result;
     }
@@ -508,8 +495,8 @@ export async function fetchMarketSimulationBorrow(
 
     if (!initialMarket || !initialMarket.params) {
       result.reason = {
-        type: "error",
-        message: "Invalid market data",
+        type: 'error',
+        message: 'Invalid market data',
       };
       return result;
     }
@@ -518,61 +505,59 @@ export async function fetchMarketSimulationBorrow(
       marketId,
       apiMetrics,
       supplyTargetUtilization,
-      maxWithdrawalUtilization
+      maxWithdrawalUtilization,
     );
     const targetUtilization = getSupplyTargetUtilization(
       marketId,
-      targetOverrides.supplyTargetUtilization
+      targetOverrides.supplyTargetUtilization,
     );
     result.apiMetrics.maxBorrowWithoutReallocation = getMaxBorrowWithoutReallocation(
       initialMarket,
-      targetUtilization
+      targetUtilization,
     );
 
     // Scale the requested liquidity with the correct decimals
-    const scaledRequestedLiquidity =
-      requestedLiquidity * BigInt(10 ** apiMetrics.decimals);
+    const scaledRequestedLiquidity = requestedLiquidity * BigInt(10 ** apiMetrics.decimals);
     const reallocationTimestamp = block.timestamp + REALLOCATION_SIMULATION_DELAY;
 
-    const reallocations = scaledRequestedLiquidity === 0n
-      ? []
-      : computeReallocations({
-          reallocationData: startState,
-          marketId,
-          operation: "borrow",
-          amount: scaledRequestedLiquidity,
-          options: {
-            enabled: true,
-            timestamp: reallocationTimestamp,
-            defaultSupplyTargetUtilization: DEFAULT_SUPPLY_TARGET_UTILIZATION,
-            defaultMaxWithdrawalUtilization: DEFAULT_MAX_WITHDRAWAL_UTILIZATION,
-            supplyTargetUtilization: targetOverrides.supplyTargetUtilization,
-            maxWithdrawalUtilization: targetOverrides.maxWithdrawalUtilization,
-            reallocatableVaults,
-          },
-        });
+    const reallocations =
+      scaledRequestedLiquidity === 0n
+        ? []
+        : computeReallocations({
+            reallocationData: startState,
+            marketId,
+            operation: 'borrow',
+            amount: scaledRequestedLiquidity,
+            options: {
+              enabled: true,
+              timestamp: reallocationTimestamp,
+              defaultSupplyTargetUtilization: DEFAULT_SUPPLY_TARGET_UTILIZATION,
+              defaultMaxWithdrawalUtilization: DEFAULT_MAX_WITHDRAWAL_UTILIZATION,
+              supplyTargetUtilization: targetOverrides.supplyTargetUtilization,
+              maxWithdrawalUtilization: targetOverrides.maxWithdrawalUtilization,
+              reallocatableVaults,
+            },
+          });
 
     const reallocatedAmount = getTotalReallocated(reallocations);
-    const marketBeforeBorrow = applySupply(
-      initialMarket,
-      reallocatedAmount,
-      reallocationTimestamp
-    );
+    const marketBeforeBorrow = applySupply(initialMarket, reallocatedAmount, reallocationTimestamp);
     const simulatedFinalMarket = applyBorrow(
       marketBeforeBorrow,
       scaledRequestedLiquidity,
-      reallocationTimestamp
+      reallocationTimestamp,
     );
     const withdrawals = getWithdrawalsPerVault(reallocations, startState);
 
     const sourceMarkets: { [marketId: string]: MarketSimulationResult } = {};
     const sourceReallocatedAmounts = getSourceReallocatedAmounts(withdrawals);
-    for (const [sourceMarketId, sourceReallocatedAmount] of Object.entries(sourceReallocatedAmounts)) {
+    for (const [sourceMarketId, sourceReallocatedAmount] of Object.entries(
+      sourceReallocatedAmounts,
+    )) {
       const sourceMarketInitial = startState.getMarket(sourceMarketId as MarketId);
       const sourceMarketAfterReallocation = applyWithdraw(
         sourceMarketInitial,
         sourceReallocatedAmount,
-        reallocationTimestamp
+        reallocationTimestamp,
       );
 
       sourceMarkets[sourceMarketId] = {
@@ -602,7 +587,7 @@ export async function fetchMarketSimulationBorrow(
     if (withdrawals.totalReallocated > 0n) {
       const liquidityShortfall = MathLib.zeroFloorSub(
         scaledRequestedLiquidity,
-        result.currentMarketLiquidity + withdrawals.totalReallocated
+        result.currentMarketLiquidity + withdrawals.totalReallocated,
       );
 
       result.reallocation = {
@@ -613,9 +598,9 @@ export async function fetchMarketSimulationBorrow(
             : MathLib.zeroFloorSub(
                 MathLib.wDivDown(
                   initialMarket.totalBorrowAssets + scaledRequestedLiquidity,
-                  targetUtilization
+                  targetUtilization,
                 ),
-                initialMarket.totalSupplyAssets
+                initialMarket.totalSupplyAssets,
               ),
         reallocatableLiquidity: withdrawals.totalReallocated,
         isLiquidityFullyMatched: liquidityShortfall === 0n,
@@ -624,22 +609,21 @@ export async function fetchMarketSimulationBorrow(
     }
 
     result.reason = {
-      type: "success",
+      type: 'success',
       message:
         withdrawals.totalReallocated > 0n
-          ? "Successfully simulated with morpho-sdk public allocator reallocation"
-          : "Successfully simulated without reallocation",
+          ? 'Successfully simulated with morpho-sdk public allocator reallocation'
+          : 'Successfully simulated without reallocation',
     };
 
     return result;
   } catch (error) {
-    console.error("Error in fetchMarketSimulationBorrow:", error);
+    console.error('Error in fetchMarketSimulationBorrow:', error);
     return {
       ...result,
       reason: {
-        type: "error",
-        message:
-          error instanceof Error ? error.message : "Unknown error occurred",
+        type: 'error',
+        message: error instanceof Error ? error.message : 'Unknown error occurred',
       },
     };
   }
@@ -647,7 +631,7 @@ export async function fetchMarketSimulationBorrow(
 
 export async function fetchMarketSimulationSeries(
   marketId: MarketId,
-  chainId: number
+  chainId: number,
 ): Promise<{
   percentages: number[];
   initialLiquidity: bigint;
@@ -659,11 +643,7 @@ export async function fetchMarketSimulationSeries(
   try {
     const [
       { client, loader },
-      {
-        supplyTargetUtilization,
-        maxWithdrawalUtilization,
-        reallocatableVaults,
-      },
+      { supplyTargetUtilization, maxWithdrawalUtilization, reallocatableVaults },
       apiMetrics,
     ] = await Promise.all([
       initializeClientAndLoader(chainId),
@@ -681,7 +661,7 @@ export async function fetchMarketSimulationSeries(
         utilizationSeries: [],
         apySeries: [],
         borrowAmounts: [],
-        error: "Market does not exist or cannot be found on this chain",
+        error: 'Market does not exist or cannot be found on this chain',
       };
     }
 
@@ -695,7 +675,7 @@ export async function fetchMarketSimulationSeries(
         utilizationSeries: [],
         apySeries: [],
         borrowAmounts: [],
-        error: "Invalid market data returned from chain",
+        error: 'Invalid market data returned from chain',
       };
     }
 
@@ -703,17 +683,14 @@ export async function fetchMarketSimulationSeries(
       marketId,
       apiMetrics,
       supplyTargetUtilization,
-      maxWithdrawalUtilization
+      maxWithdrawalUtilization,
     );
 
     // Define percentage steps with more granularity (every 5% instead of 1% to reduce RPC calls)
     const percentages = Array.from({ length: 21 }, (_, i) => i * 5); // 0, 5, 10, 15, ..., 100
     const maxLiquidity =
       initialMarket.liquidity +
-      rpcData.withdrawals.reduce(
-        (sum, withdrawal) => sum + withdrawal.assets,
-        0n
-      );
+      rpcData.withdrawals.reduce((sum, withdrawal) => sum + withdrawal.assets, 0n);
     const utilizationSeries: number[] = [];
     const apySeries: number[] = [];
     const borrowAmounts: bigint[] = [];
@@ -726,9 +703,7 @@ export async function fetchMarketSimulationSeries(
       borrowAmounts.push(borrowAmount);
 
       if (borrowAmount === 0n) {
-        utilizationSeries.push(
-          Number(formatUnits(initialMarket.utilization, 16))
-        );
+        utilizationSeries.push(Number(formatUnits(initialMarket.utilization, 16)));
         apySeries.push(Number(formatUnits(toWadBigInt(initialMarket.borrowApy), 16)));
         continue;
       }
@@ -737,7 +712,7 @@ export async function fetchMarketSimulationSeries(
         const reallocations = computeReallocations({
           reallocationData: startState,
           marketId,
-          operation: "borrow",
+          operation: 'borrow',
           amount: borrowAmount,
           options: {
             enabled: true,
@@ -754,17 +729,15 @@ export async function fetchMarketSimulationSeries(
         const marketBeforeBorrow = applySupply(
           initialMarket,
           reallocatedAmount,
-          reallocationTimestamp
+          reallocationTimestamp,
         );
         const simulatedMarket = applyBorrow(
           marketBeforeBorrow,
           borrowAmount,
-          reallocationTimestamp
+          reallocationTimestamp,
         );
 
-        utilizationSeries.push(
-          Number(formatUnits(simulatedMarket.utilization, 16))
-        );
+        utilizationSeries.push(Number(formatUnits(simulatedMarket.utilization, 16)));
         apySeries.push(Number(formatUnits(toWadBigInt(simulatedMarket.borrowApy), 16)));
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
@@ -778,9 +751,7 @@ export async function fetchMarketSimulationSeries(
         }
 
         // Use previous values or defaults if simulation fails
-        utilizationSeries.push(
-          utilizationSeries[utilizationSeries.length - 1] || 0
-        );
+        utilizationSeries.push(utilizationSeries[utilizationSeries.length - 1] || 0);
         apySeries.push(apySeries[apySeries.length - 1] || 0);
       }
     }
@@ -793,14 +764,14 @@ export async function fetchMarketSimulationSeries(
       borrowAmounts,
     };
   } catch (error) {
-    console.error("Error in fetchMarketSimulationSeries:", error);
+    console.error('Error in fetchMarketSimulationSeries:', error);
     return {
       percentages: [],
       initialLiquidity: BigInt(0),
       utilizationSeries: [],
       apySeries: [],
       borrowAmounts: [],
-      error: error instanceof Error ? error.message : "Unknown error occurred",
+      error: error instanceof Error ? error.message : 'Unknown error occurred',
     };
   }
 }

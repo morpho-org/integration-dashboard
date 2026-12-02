@@ -1,28 +1,29 @@
-import "evm-maths";
-import { maxUint256, zeroAddress } from "viem";
+import 'evm-maths';
+import { maxUint256, zeroAddress } from 'viem';
+
 import {
-    ADJUSTMENT_SPEED,
-    CURVE_STEEPNESS,
-    LN_2_INT,
-    LN_WEI_INT,
-    MAX_RATE_AT_TARGET,
-    MIN_RATE_AT_TARGET,
-    REALLOCATION_DIST_THRESHOLD,
-    REALLOCATION_THRESHOLD_PERCENT,
-    TARGET_UTILIZATION,
-    VIRTUAL_ASSETS,
-    VIRTUAL_SHARES,
-    WAD,
-    WEXP_UPPER_BOUND,
-    WEXP_UPPER_VALUE,
-    YEAR
-} from "../config/constants";
+  ADJUSTMENT_SPEED,
+  CURVE_STEEPNESS,
+  LN_2_INT,
+  LN_WEI_INT,
+  MAX_RATE_AT_TARGET,
+  MIN_RATE_AT_TARGET,
+  REALLOCATION_DIST_THRESHOLD,
+  REALLOCATION_THRESHOLD_PERCENT,
+  TARGET_UTILIZATION,
+  VIRTUAL_ASSETS,
+  VIRTUAL_SHARES,
+  WAD,
+  WEXP_UPPER_BOUND,
+  WEXP_UPPER_VALUE,
+  YEAR,
+} from '../config/constants';
 import {
-    InteractionData,
-    MarketChainData,
-    MarketState,
-    Strategy
-} from "./types";
+  type InteractionData,
+  type MarketChainData,
+  type MarketState,
+  type Strategy,
+} from './types';
 
 export const pow10 = (exponant: bigint | number) => 10n ** BigInt(exponant);
 
@@ -30,10 +31,8 @@ export const min = (a: bigint, b: bigint) => (a < b ? a : b);
 export const max = (a: bigint, b: bigint) => (a < b ? b : a);
 export const abs = (x: bigint) => (x < 0n ? -x : x);
 
-export const mulDivDown = (x: bigint, y: bigint, d: bigint): bigint =>
-  (x * y) / d;
-export const mulDivUp = (x: bigint, y: bigint, d: bigint): bigint =>
-  (x * y + (d - 1n)) / d;
+export const mulDivDown = (x: bigint, y: bigint, d: bigint): bigint => (x * y) / d;
+export const mulDivUp = (x: bigint, y: bigint, d: bigint): bigint => (x * y + (d - 1n)) / d;
 export const wDivDown = (x: bigint, y: bigint): bigint => mulDivDown(x, WAD, y);
 export const wMulDown = (x: bigint, y: bigint): bigint => mulDivDown(x, y, WAD);
 
@@ -55,28 +54,12 @@ export const percentToWad = (percentage: number): bigint => {
 export const computeAvailableLiquididty = (marketState: MarketState) =>
   marketState.totalSupplyAssets - marketState.totalBorrowAssets;
 
-export const toSharesDown = (
-  assets: bigint,
-  totalAssets: bigint,
-  totalShares: bigint
-): bigint => {
-  return mulDivDown(
-    assets,
-    totalShares + VIRTUAL_SHARES,
-    totalAssets + VIRTUAL_ASSETS
-  );
+export const toSharesDown = (assets: bigint, totalAssets: bigint, totalShares: bigint): bigint => {
+  return mulDivDown(assets, totalShares + VIRTUAL_SHARES, totalAssets + VIRTUAL_ASSETS);
 };
 
-export const toAssetsDown = (
-  shares: bigint,
-  totalAssets: bigint,
-  totalShares: bigint
-): bigint => {
-  return mulDivDown(
-    shares,
-    totalAssets + VIRTUAL_ASSETS,
-    totalShares + VIRTUAL_SHARES
-  );
+export const toAssetsDown = (shares: bigint, totalAssets: bigint, totalShares: bigint): bigint => {
+  return mulDivDown(shares, totalAssets + VIRTUAL_ASSETS, totalShares + VIRTUAL_SHARES);
 };
 
 const wExp = (x: bigint): bigint => {
@@ -93,16 +76,11 @@ const wExp = (x: bigint): bigint => {
 export const computeRateAtTarget = (
   market: MarketState,
   startRateAtTarget: bigint,
-  timestamp: bigint
+  timestamp: bigint,
 ): bigint => {
-  const utilization = computeUtilization(
-    market.totalBorrowAssets,
-    market.totalSupplyAssets
-  );
+  const utilization = computeUtilization(market.totalBorrowAssets, market.totalSupplyAssets);
   const errNormFactor =
-    utilization > TARGET_UTILIZATION
-      ? WAD - TARGET_UTILIZATION
-      : TARGET_UTILIZATION;
+    utilization > TARGET_UTILIZATION ? WAD - TARGET_UTILIZATION : TARGET_UTILIZATION;
   const err = wDivDown(utilization - TARGET_UTILIZATION, errNormFactor);
 
   const speed = wMulDown(ADJUSTMENT_SPEED, err);
@@ -118,17 +96,14 @@ export const computeRateAtTarget = (
   return rateAtTarget;
 };
 
-export const computeUtilization = (
-  totalBorrow: bigint,
-  totalSupply: bigint
-): bigint => {
+export const computeUtilization = (totalBorrow: bigint, totalSupply: bigint): bigint => {
   return totalSupply === 0n ? 0n : wDivDown(totalBorrow, totalSupply);
 };
 
 export const accrueInterest = (
   lastBlockTimestamp: bigint,
   marketState: MarketState,
-  borrowRate: bigint
+  borrowRate: bigint,
 ): MarketState => {
   const elapsed = lastBlockTimestamp - marketState.lastUpdate;
   if (elapsed === 0n) return marketState;
@@ -136,7 +111,7 @@ export const accrueInterest = (
   if (marketState.totalBorrowAssets !== 0n) {
     const interest = wMulDown(
       marketState.totalBorrowAssets,
-      wTaylorCompounded(borrowRate, elapsed)
+      wTaylorCompounded(borrowRate, elapsed),
     );
     const marketWithNewTotal = {
       ...marketState,
@@ -151,7 +126,7 @@ export const accrueInterest = (
       const feeShares = toSharesDown(
         feeAmount,
         marketWithNewTotal.totalSupplyAssets - feeAmount,
-        marketWithNewTotal.totalSupplyShares
+        marketWithNewTotal.totalSupplyShares,
       );
       return {
         ...marketWithNewTotal,
@@ -163,10 +138,7 @@ export const accrueInterest = (
   return marketState;
 };
 
-export const computeNewUtilization = (
-  wantedRate: bigint,
-  rateAtTarget: bigint
-): bigint => {
+export const computeNewUtilization = (wantedRate: bigint, rateAtTarget: bigint): bigint => {
   const maxRate = CURVE_STEEPNESS * rateAtTarget;
   const minRate = rateAtTarget / CURVE_STEEPNESS;
   let newUtilization = 0n;
@@ -176,30 +148,19 @@ export const computeNewUtilization = (
   } else if (wantedRate >= rateAtTarget) {
     newUtilization =
       TARGET_UTILIZATION +
-      mulDivDown(
-        WAD - TARGET_UTILIZATION,
-        wantedRate - rateAtTarget,
-        maxRate - rateAtTarget
-      );
+      mulDivDown(WAD - TARGET_UTILIZATION, wantedRate - rateAtTarget, maxRate - rateAtTarget);
   } else if (wantedRate > minRate) {
-    newUtilization = mulDivDown(
-      TARGET_UTILIZATION,
-      wantedRate - minRate,
-      rateAtTarget - minRate
-    );
+    newUtilization = mulDivDown(TARGET_UTILIZATION, wantedRate - minRate, rateAtTarget - minRate);
   }
   return newUtilization;
 };
 
 export const computeSupplyValue = (
   marketData: MarketChainData,
-  wantedAPY: bigint
+  wantedAPY: bigint,
 ): InteractionData => {
   const wantedRate = getRateFromAPY(wantedAPY);
-  const newUtilization = computeNewUtilization(
-    wantedRate,
-    marketData.rateAtTarget
-  );
+  const newUtilization = computeNewUtilization(wantedRate, marketData.rateAtTarget);
   const toSupply =
     newUtilization === 0n
       ? maxUint256
@@ -210,13 +171,10 @@ export const computeSupplyValue = (
 
 export const computeWithdrawValue = (
   marketData: MarketChainData,
-  wantedAPY: bigint
+  wantedAPY: bigint,
 ): InteractionData => {
   const wantedRate = getRateFromAPY(wantedAPY);
-  const newUtilization = computeNewUtilization(
-    wantedRate,
-    marketData.rateAtTarget
-  );
+  const newUtilization = computeNewUtilization(wantedRate, marketData.rateAtTarget);
   const toWithdraw =
     newUtilization === 0n
       ? 0n
@@ -227,13 +185,10 @@ export const computeWithdrawValue = (
 
 export const computeBorrowValue = (
   marketData: MarketChainData,
-  wantedAPY: bigint
+  wantedAPY: bigint,
 ): InteractionData => {
   const wantedRate = getRateFromAPY(wantedAPY);
-  const newUtilization = computeNewUtilization(
-    wantedRate,
-    marketData.rateAtTarget
-  );
+  const newUtilization = computeNewUtilization(wantedRate, marketData.rateAtTarget);
   const toBorrow =
     wMulDown(marketData.marketState.totalSupplyAssets, newUtilization) -
     marketData.marketState.totalBorrowAssets;
@@ -250,7 +205,7 @@ export const getRateFromAPY = (apy: bigint): bigint => {
 
 export const getReallocationData = (
   marketChainData: MarketChainData,
-  strategy: Strategy | undefined
+  strategy: Strategy | undefined,
 ) => {
   if (!strategy || strategy.blacklist) return;
   if (strategy.idleMarket)
@@ -260,31 +215,16 @@ export const getReallocationData = (
       toBorrow: 0n,
     };
   if (strategy.utilizationTarget) {
-    return computeUtilizationReallocationData(
-      marketChainData,
-      BigInt(strategy.utilizationTarget)
-    );
+    return computeUtilizationReallocationData(marketChainData, BigInt(strategy.utilizationTarget));
   } else if (strategy.targetBorrowApy) {
-    return computeReallocationData(
-      marketChainData,
-      BigInt(strategy.targetBorrowApy)
-    );
+    return computeReallocationData(marketChainData, BigInt(strategy.targetBorrowApy));
   }
   return;
 };
 
-const computeReallocationData = (
-  marketChainData: MarketChainData,
-  targetApy: bigint
-) => {
-  const lowerThreshold = getPercentsOf(
-    targetApy,
-    100 - REALLOCATION_DIST_THRESHOLD
-  );
-  const upperThreshold = getPercentsOf(
-    targetApy,
-    100 + REALLOCATION_DIST_THRESHOLD
-  );
+const computeReallocationData = (marketChainData: MarketChainData, targetApy: bigint) => {
+  const lowerThreshold = getPercentsOf(targetApy, 100 - REALLOCATION_DIST_THRESHOLD);
+  const upperThreshold = getPercentsOf(targetApy, 100 + REALLOCATION_DIST_THRESHOLD);
 
   const reallocationData = {
     toSupply: 0n,
@@ -296,26 +236,17 @@ const computeReallocationData = (
     const toWithdraw = computeWithdrawValue(marketChainData, targetApy).amount;
     const toBorrow = computeBorrowValue(marketChainData, targetApy).amount;
 
-    const availableLiquidity = computeAvailableLiquididty(
-      marketChainData.marketState
-    );
+    const availableLiquidity = computeAvailableLiquididty(marketChainData.marketState);
 
     reallocationData.toWithdraw =
-      toWithdraw < availableLiquidity
-        ? toWithdraw
-        : getPercentsOf(availableLiquidity, 95);
+      toWithdraw < availableLiquidity ? toWithdraw : getPercentsOf(availableLiquidity, 95);
 
     reallocationData.toBorrow =
-      toBorrow < availableLiquidity
-        ? toBorrow
-        : getPercentsOf(availableLiquidity, 95);
+      toBorrow < availableLiquidity ? toBorrow : getPercentsOf(availableLiquidity, 95);
   }
 
   if (marketChainData.apys.borrowApy > upperThreshold) {
-    reallocationData.toSupply = computeSupplyValue(
-      marketChainData,
-      targetApy
-    ).amount;
+    reallocationData.toSupply = computeSupplyValue(marketChainData, targetApy).amount;
   }
 
   return reallocationData;
@@ -323,72 +254,51 @@ const computeReallocationData = (
 
 const computeUtilizationReallocationData = (
   marketChainData: MarketChainData,
-  targetUtilization: bigint
+  targetUtilization: bigint,
 ) => {
   const marketState = marketChainData.marketState;
 
   const utilization = computeUtilization(
     marketState.totalBorrowAssets,
-    marketState.totalSupplyAssets
+    marketState.totalSupplyAssets,
   );
 
   const reallocationData = { toSupply: 0n, toWithdraw: 0n, toBorrow: 0n };
   const distanceToTargetUtilization = wDivDown(
     abs(targetUtilization - utilization),
-    targetUtilization
+    targetUtilization,
   );
-  if (
-    distanceToTargetUtilization > percentToWad(REALLOCATION_THRESHOLD_PERCENT)
-  ) {
+  if (distanceToTargetUtilization > percentToWad(REALLOCATION_THRESHOLD_PERCENT)) {
     if (utilization > targetUtilization)
       reallocationData.toSupply =
-        wDivDown(marketState.totalBorrowAssets, targetUtilization) -
-        marketState.totalSupplyAssets;
+        wDivDown(marketState.totalBorrowAssets, targetUtilization) - marketState.totalSupplyAssets;
     else {
       reallocationData.toWithdraw =
-        marketState.totalSupplyAssets -
-        wDivDown(marketState.totalBorrowAssets, targetUtilization);
+        marketState.totalSupplyAssets - wDivDown(marketState.totalBorrowAssets, targetUtilization);
 
       reallocationData.toBorrow =
-        wMulDown(marketState.totalSupplyAssets, targetUtilization) -
-        marketState.totalBorrowAssets;
+        wMulDown(marketState.totalSupplyAssets, targetUtilization) - marketState.totalBorrowAssets;
     }
   }
 
   return reallocationData;
 };
 
-export const computeNewBorrowAPY = (
-  irm: string,
-  newUtilization: bigint,
-  rateAtTarget: bigint
-) => {
+export const computeNewBorrowAPY = (irm: string, newUtilization: bigint, rateAtTarget: bigint) => {
   if (irm !== zeroAddress) {
     let newRate = 0n;
     if (newUtilization > TARGET_UTILIZATION) {
       newRate =
         rateAtTarget +
-        mulDivUp(
-          3n * rateAtTarget,
-          newUtilization - TARGET_UTILIZATION,
-          WAD - TARGET_UTILIZATION
-        );
+        mulDivUp(3n * rateAtTarget, newUtilization - TARGET_UTILIZATION, WAD - TARGET_UTILIZATION);
     } else {
       newRate =
-        mulDivUp(3n * rateAtTarget, newUtilization, 4n * TARGET_UTILIZATION) +
-        rateAtTarget / 4n;
+        mulDivUp(3n * rateAtTarget, newUtilization, 4n * TARGET_UTILIZATION) + rateAtTarget / 4n;
     }
     return wTaylorCompounded(newRate, YEAR);
   } else return 0n;
 };
 
-export const computeNewSupplyAPY = (
-  irm: string,
-  newUtilization: bigint,
-  rateAtTarget: bigint
-) => {
-  return wMulDown(
-    computeNewBorrowAPY(irm, newUtilization, rateAtTarget),
-    newUtilization
-  );
+export const computeNewSupplyAPY = (irm: string, newUtilization: bigint, rateAtTarget: bigint) => {
+  return wMulDown(computeNewBorrowAPY(irm, newUtilization, rateAtTarget), newUtilization);
 };

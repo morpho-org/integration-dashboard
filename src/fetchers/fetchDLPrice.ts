@@ -1,7 +1,8 @@
-import { getAddress } from "viem";
-import { getDefiLlamaChainName } from "../config/chains";
-import { AssetPriceInfoDL, DefiLlamaResponse } from "../utils/types";
-import { getCurrentTimestamp } from "../utils/utils";
+import { getAddress } from 'viem';
+
+import { getDefiLlamaChainName } from '../config/chains';
+import { type AssetPriceInfoDL, type DefiLlamaResponse } from '../utils/types';
+import { getCurrentTimestamp } from '../utils/utils';
 
 /**
  * Fetches the current price of an asset from DefiLlama
@@ -11,7 +12,7 @@ import { getCurrentTimestamp } from "../utils/utils";
  */
 export async function fetchAssetPriceDL(
   address: string,
-  chainId: number
+  chainId: number,
 ): Promise<AssetPriceInfoDL | null> {
   try {
     // Get chain name from config
@@ -58,7 +59,7 @@ export async function fetchAssetPriceDL(
       confidence: coinData.confidence,
     };
   } catch (error) {
-    console.error("Error fetching price from DefiLlama:", error);
+    console.error('Error fetching price from DefiLlama:', error);
     return null;
   }
 }

@@ -1,7 +1,8 @@
-import { getAddress, type Address } from "viem";
-import { SUPPORTED_CHAIN_IDS } from "../config/chains";
-import { morphoAddress } from "../config/constants";
-import { initializeClient } from "../utils/client";
+import { getAddress, type Address } from 'viem';
+
+import { SUPPORTED_CHAIN_IDS } from '../config/chains';
+import { morphoAddress } from '../config/constants';
+import { initializeClient } from '../utils/client';
 
 export interface MarketParams {
   loanToken: Address;
@@ -19,14 +20,14 @@ interface MarketParamsResult {
 
 export const fetchMarketParams = async (
   marketId: string,
-  chainId: number
+  chainId: number,
 ): Promise<MarketParamsResult> => {
   try {
     // Validate market ID format
-    if (!marketId || !marketId.startsWith("0x") || marketId.length !== 66) {
+    if (!marketId || !marketId.startsWith('0x') || marketId.length !== 66) {
       return {
         params: null,
-        error: "Invalid market ID format. Must be a 0x-prefixed 32-byte hex string.",
+        error: 'Invalid market ID format. Must be a 0x-prefixed 32-byte hex string.',
         networkSuggestion: null,
       };
     }
@@ -52,20 +53,20 @@ export const fetchMarketParams = async (
       address: morpho as Address,
       abi: [
         {
-          inputs: [{ internalType: "Id", name: "", type: "bytes32" }],
-          name: "idToMarketParams",
+          inputs: [{ internalType: 'Id', name: '', type: 'bytes32' }],
+          name: 'idToMarketParams',
           outputs: [
-            { internalType: "address", name: "loanToken", type: "address" },
-            { internalType: "address", name: "collateralToken", type: "address" },
-            { internalType: "address", name: "oracle", type: "address" },
-            { internalType: "address", name: "irm", type: "address" },
-            { internalType: "uint256", name: "lltv", type: "uint256" },
+            { internalType: 'address', name: 'loanToken', type: 'address' },
+            { internalType: 'address', name: 'collateralToken', type: 'address' },
+            { internalType: 'address', name: 'oracle', type: 'address' },
+            { internalType: 'address', name: 'irm', type: 'address' },
+            { internalType: 'uint256', name: 'lltv', type: 'uint256' },
           ],
-          stateMutability: "view",
-          type: "function",
+          stateMutability: 'view',
+          type: 'function',
         },
       ],
-      functionName: "idToMarketParams",
+      functionName: 'idToMarketParams',
       args: [marketId as `0x${string}`],
     });
 
@@ -74,21 +75,17 @@ export const fetchMarketParams = async (
       Address,
       Address,
       Address,
-      bigint
+      bigint,
     ];
 
     // Check if the market exists (zero address means no market)
-    const zeroAddress = "0x0000000000000000000000000000000000000000";
-    if (
-      loanToken === zeroAddress &&
-      collateralToken === zeroAddress &&
-      oracle === zeroAddress
-    ) {
+    const zeroAddress = '0x0000000000000000000000000000000000000000';
+    if (loanToken === zeroAddress && collateralToken === zeroAddress && oracle === zeroAddress) {
       // Try to find the market on other networks
       const networkSuggestion = await findMarketOnSupportedNetworks(marketId);
       return {
         params: null,
-        error: "Market not found on the current network.",
+        error: 'Market not found on the current network.',
         networkSuggestion,
       };
     }
@@ -106,14 +103,14 @@ export const fetchMarketParams = async (
       networkSuggestion: null,
     };
   } catch (error) {
-    console.error("Error fetching market params:", error);
-    
+    console.error('Error fetching market params:', error);
+
     // Try to find the market on supported networks
     const networkSuggestion = await findMarketOnSupportedNetworks(marketId);
-    
+
     return {
       params: null,
-      error: "Error fetching market parameters. Please check your connection and try again.",
+      error: 'Error fetching market parameters. Please check your connection and try again.',
       networkSuggestion,
     };
   }
@@ -122,9 +119,7 @@ export const fetchMarketParams = async (
 /**
  * Try to find the market on any of the supported networks
  */
-async function findMarketOnSupportedNetworks(
-  marketId: string
-): Promise<number | null> {
+async function findMarketOnSupportedNetworks(marketId: string): Promise<number | null> {
   for (const networkId of SUPPORTED_CHAIN_IDS) {
     try {
       const morpho = morphoAddress[networkId];
@@ -136,20 +131,20 @@ async function findMarketOnSupportedNetworks(
         address: morpho as Address,
         abi: [
           {
-            inputs: [{ internalType: "Id", name: "", type: "bytes32" }],
-            name: "idToMarketParams",
+            inputs: [{ internalType: 'Id', name: '', type: 'bytes32' }],
+            name: 'idToMarketParams',
             outputs: [
-              { internalType: "address", name: "loanToken", type: "address" },
-              { internalType: "address", name: "collateralToken", type: "address" },
-              { internalType: "address", name: "oracle", type: "address" },
-              { internalType: "address", name: "irm", type: "address" },
-              { internalType: "uint256", name: "lltv", type: "uint256" },
+              { internalType: 'address', name: 'loanToken', type: 'address' },
+              { internalType: 'address', name: 'collateralToken', type: 'address' },
+              { internalType: 'address', name: 'oracle', type: 'address' },
+              { internalType: 'address', name: 'irm', type: 'address' },
+              { internalType: 'uint256', name: 'lltv', type: 'uint256' },
             ],
-            stateMutability: "view",
-            type: "function",
+            stateMutability: 'view',
+            type: 'function',
           },
         ],
-        functionName: "idToMarketParams",
+        functionName: 'idToMarketParams',
         args: [marketId as `0x${string}`],
       });
 
@@ -157,12 +152,8 @@ async function findMarketOnSupportedNetworks(
       const marketResult = result as [Address, Address, Address, Address, bigint];
       const [loanToken, collateralToken, oracle] = marketResult;
 
-      const zeroAddress = "0x0000000000000000000000000000000000000000";
-      if (
-        loanToken !== zeroAddress &&
-        collateralToken !== zeroAddress &&
-        oracle !== zeroAddress
-      ) {
+      const zeroAddress = '0x0000000000000000000000000000000000000000';
+      if (loanToken !== zeroAddress && collateralToken !== zeroAddress && oracle !== zeroAddress) {
         return networkId;
       }
     } catch (error) {

@@ -2,6 +2,17 @@
   "name": "integration-dashboard",
   "version": "0.1.0",
   "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "oxlint --deny-warnings",
+    "typecheck": "next typegen && tsc --noEmit",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "organize-imports": "organize-imports-cli tsconfig.json",
+    "test:target-utilization": "node --test scripts/target-utilization-alignment.test.mjs"
+  },
   "dependencies": {
     "@morpho-org/blue-sdk": "6.4.0",
     "@morpho-org/blue-sdk-viem": "5.2.1",
@@ -34,25 +45,19 @@
     "viem": "2.x",
     "wagmi": "^2.12.10"
   },
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build --webpack",
-    "start": "next start",
-    "lint": "eslint .",
-    "organize-imports": "organize-imports-cli tsconfig.json",
-    "test:target-utilization": "node --test scripts/target-utilization-alignment.test.mjs"
-  },
   "devDependencies": {
+    "@morpho-org/lint-config": "1.0.2",
     "autoprefixer": "^10.4.20",
-    "eslint": "^9.39.2",
-    "eslint-config-next": "^16.4.3",
     "organize-imports-cli": "^0.10.0",
+    "oxfmt": "0.79.0",
+    "oxlint": "1.94.0",
+    "oxlint-tsgolint": "7.0.2008",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.13",
     "typescript": "^5.5.2"
   },
-  "packageManager": "pnpm@11.0.9",
   "engines": {
     "node": ">=22.13.0 <23"
-  }
+  },
+  "packageManager": "pnpm@11.0.9"
 }

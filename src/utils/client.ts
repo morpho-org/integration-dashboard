@@ -11,13 +11,9 @@
  * - RPC URLs with API keys remain server-side only
  */
 
-import { createPublicClient, http, PublicClient } from "viem";
-import {
-    getChainConfig,
-    katana,
-    monad,
-    stable
-} from "../config/chains";
+import { createPublicClient, http, type PublicClient } from 'viem';
+
+import { getChainConfig, katana, monad, stable } from '../config/chains';
 
 // Re-export custom chains for backward compatibility
 export { katana, monad, stable };
@@ -30,12 +26,12 @@ export { katana, monad, stable };
 function getRpcProxyUrl(chainId: number): string {
   // Use relative URL for client-side, which will be resolved to /api/rpc/[chainId]
   // This works in both development and production environments
-  if (typeof window !== "undefined") {
+  if (typeof window !== 'undefined') {
     return `/api/rpc/${chainId}`;
   }
   // For server-side rendering, use absolute URL
   // In production, this should be set to the actual deployment URL
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
   return `${baseUrl}/api/rpc/${chainId}`;
 }
 

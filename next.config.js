@@ -1,4 +1,5 @@
 /** @type {import('next').NextConfig} */
+// oxlint-disable-next-line typescript/no-require-imports -- Next config is intentionally CommonJS.
 const path = require('path');
 
 const nextConfig = {
@@ -25,7 +26,7 @@ const nextConfig = {
       // blue-sdk-viem v4.5+ restricts subpath exports; alias the augment path
       '@morpho-org/blue-sdk-viem/lib/augment': path.resolve(
         __dirname,
-        'node_modules/@morpho-org/blue-sdk-viem/lib/esm/augment/index.js'
+        'node_modules/@morpho-org/blue-sdk-viem/lib/esm/augment/index.js',
       ),
     };
 

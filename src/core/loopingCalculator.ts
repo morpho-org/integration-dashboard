@@ -1,12 +1,12 @@
 import {
-  LoopingCalculatorInputs,
-  LoopingCalculatorResults,
-  ExposureBreakdown,
-  NetReturnBreakdown,
-  UnwindScenarioResults,
-  RiskMetrics,
-  ROEChartDataPoint,
-} from "../types/loopingCalculator";
+  type LoopingCalculatorInputs,
+  type LoopingCalculatorResults,
+  type ExposureBreakdown,
+  type NetReturnBreakdown,
+  type UnwindScenarioResults,
+  type RiskMetrics,
+  type ROEChartDataPoint,
+} from '../types/loopingCalculator';
 
 /**
  * Calculate insurance cost using the present-value adjusted formula
@@ -15,7 +15,7 @@ import {
 function calculateInsuranceCost(
   amount: number,
   annualizedRate: number,
-  termsPerYear: number
+  termsPerYear: number,
 ): number {
   if (annualizedRate === 0 || termsPerYear === 0) return 0;
   const ratePerTerm = annualizedRate / termsPerYear;
@@ -27,17 +27,16 @@ function calculateInsuranceCost(
  */
 function calculateTargetLeverageExposure(
   inputs: LoopingCalculatorInputs,
-  termsPerYear: number
+  termsPerYear: number,
 ): ExposureBreakdown {
-  const { capitalDeposited, insuranceUpfrontCost, turnsOfLeverage, borrowRate } =
-    inputs;
+  const { capitalDeposited, insuranceUpfrontCost, turnsOfLeverage, borrowRate } = inputs;
 
   // Row 3-4: Initial capital flow
   const initialPrincipal = capitalDeposited; // H4 = C14
   const insuranceCost = calculateInsuranceCost(
     capitalDeposited,
     insuranceUpfrontCost,
-    termsPerYear
+    termsPerYear,
   ); // I4
   const rwaPurchase = capitalDeposited - insuranceCost; // J4 = C14 - I4
   const totalDebt = rwaPurchase * (turnsOfLeverage - 1); // K4 = J4 * (C13 - 1)
@@ -46,7 +45,7 @@ function calculateTargetLeverageExposure(
   const additionalInsuranceCost = calculateInsuranceCost(
     totalDebt,
     insuranceUpfrontCost,
-    termsPerYear
+    termsPerYear,
   ); // I6
   const additionalRwaPurchase = totalDebt - additionalInsuranceCost; // J6 = K4 - I6
   const totalExposure = additionalRwaPurchase + rwaPurchase; // K6 = J6 + J4
@@ -75,7 +74,7 @@ function calculateTargetLeverageExposure(
  */
 function calculateMaxLeverageExposure(
   inputs: LoopingCalculatorInputs,
-  termsPerYear: number
+  termsPerYear: number,
 ): ExposureBreakdown {
   const { capitalDeposited, insuranceUpfrontCost, ltvCap, borrowRate } = inputs;
 
@@ -84,7 +83,7 @@ function calculateMaxLeverageExposure(
   const insuranceCost = calculateInsuranceCost(
     capitalDeposited,
     insuranceUpfrontCost,
-    termsPerYear
+    termsPerYear,
   ); // I14
   // Note: J14 = C14 - I4 in Excel (same formula as I14 when insurance is consistent)
   const rwaPurchase = capitalDeposited - insuranceCost; // J14
@@ -97,7 +96,7 @@ function calculateMaxLeverageExposure(
   const additionalInsuranceCost = calculateInsuranceCost(
     totalDebt,
     insuranceUpfrontCost,
-    termsPerYear
+    termsPerYear,
   ); // I16
   const additionalRwaPurchase = totalDebt - additionalInsuranceCost; // J16 = H16 - I16
   const totalExposure = additionalRwaPurchase + rwaPurchase; // K16 = J16 + J14
@@ -127,7 +126,7 @@ function calculateMaxLeverageExposure(
 function calculateNetReturn(
   inputs: LoopingCalculatorInputs,
   targetExposure: ExposureBreakdown,
-  termsPerYear: number
+  termsPerYear: number,
 ): NetReturnBreakdown {
   const { capitalDeposited, assetYield, insuranceUpfrontCost } = inputs;
 
@@ -135,8 +134,7 @@ function calculateNetReturn(
   const earnings = targetExposure.totalExposure * (assetYield / termsPerYear); // H10
 
   // Total insurance cost
-  const totalInsuranceCost =
-    targetExposure.insuranceCost + targetExposure.additionalInsuranceCost; // I10 = I6 + I4
+  const totalInsuranceCost = targetExposure.insuranceCost + targetExposure.additionalInsuranceCost; // I10 = I6 + I4
 
   // Debt cost (from target exposure)
   const debtCost = targetExposure.debtCost; // L4
@@ -168,7 +166,7 @@ function calculateNetReturn(
 function calculateRiskMetrics(
   inputs: LoopingCalculatorInputs,
   targetExposure: ExposureBreakdown,
-  maxExposure: ExposureBreakdown
+  maxExposure: ExposureBreakdown,
 ): RiskMetrics {
   const { liquidationLTV, additionalInsuranceCost: swapHaircut } = inputs;
 
@@ -190,8 +188,7 @@ function calculateRiskMetrics(
   // NAV drop to trigger LLTV at target leverage
   // F9 = 1 - ((H6 + I6 + I4 + F7) / (C10 * K6 * (1 - F8)))
   const denominator_F9 = C10 * K6 * (1 - F8);
-  const navDropToLLTV_Target =
-    denominator_F9 > 0 ? 1 - (H6 + I6 + I4 + F7) / denominator_F9 : 0;
+  const navDropToLLTV_Target = denominator_F9 > 0 ? 1 - (H6 + I6 + I4 + F7) / denominator_F9 : 0;
 
   // NAV drop to trigger bad debt at target leverage
   // F10 = 1 - ((H6 + I6 + I4 + F7) / (K6 * (1 - F8)))
@@ -202,8 +199,7 @@ function calculateRiskMetrics(
   // NAV drop to trigger LLTV at LTV cap
   // F11 = 1 - ((H16 + I16 + I14 + L14) / (C10 * K16 * (1 - F8)))
   const denominator_F11 = C10 * K16 * (1 - F8);
-  const navDropToLLTV_Cap =
-    denominator_F11 > 0 ? 1 - (H16 + I16 + I14 + L14) / denominator_F11 : 0;
+  const navDropToLLTV_Cap = denominator_F11 > 0 ? 1 - (H16 + I16 + I14 + L14) / denominator_F11 : 0;
 
   // NAV drop to trigger bad debt at LTV cap
   // F12 = 1 - ((H16 + I16 + I14 + L14) / (K16 * (1 - F8)))
@@ -225,7 +221,7 @@ function calculateRiskMetrics(
 function calculateUnwindScenario(
   inputs: LoopingCalculatorInputs,
   targetExposure: ExposureBreakdown,
-  termsPerYear: number
+  termsPerYear: number,
 ): UnwindScenarioResults {
   const {
     navDrop,
@@ -242,8 +238,7 @@ function calculateUnwindScenario(
   const currentNotionalExposure = K6 * (1 - navDrop); // D22 = K6 * (1 - D19)
 
   // Current LTV = Debt / Reduced Exposure
-  const currentLTV =
-    currentNotionalExposure > 0 ? H6 / currentNotionalExposure : Infinity; // D23 = H6 / D22
+  const currentLTV = currentNotionalExposure > 0 ? H6 / currentNotionalExposure : Infinity; // D23 = H6 / D22
 
   // Cost to exit (swap haircut / exercise fee)
   const costToExit = currentNotionalExposure * swapHaircut; // D24 = D22 * F8
@@ -293,7 +288,7 @@ function calculateUnwindScenario(
  * Main calculation function - computes all results from inputs
  */
 export function calculateLoopingStrategy(
-  inputs: LoopingCalculatorInputs
+  inputs: LoopingCalculatorInputs,
 ): LoopingCalculatorResults {
   // Terms per year = 365 / Coverage Duration
   const termsPerYear = 365 / inputs.coverageDurationDays; // F6 = 365 / C5
@@ -308,11 +303,7 @@ export function calculateLoopingStrategy(
   const netReturn = calculateNetReturn(inputs, targetLeverage, termsPerYear);
 
   // Calculate risk metrics
-  const riskMetrics = calculateRiskMetrics(
-    inputs,
-    targetLeverage,
-    maxLeverage
-  );
+  const riskMetrics = calculateRiskMetrics(inputs, targetLeverage, maxLeverage);
 
   // Calculate unwind scenario
   const unwind = calculateUnwindScenario(inputs, targetLeverage, termsPerYear);
@@ -320,8 +311,7 @@ export function calculateLoopingStrategy(
   return {
     // Summary metrics
     initialVaultPrincipal: inputs.capitalDeposited, // F3 = C14
-    notionalExposure:
-      targetLeverage.rwaPurchase + targetLeverage.additionalRwaPurchase, // F4 = J4 + J6
+    notionalExposure: targetLeverage.rwaPurchase + targetLeverage.additionalRwaPurchase, // F4 = J4 + J6
     targetLTV: targetLeverage.ltv, // F5 = L6
     termsPerYear, // F6
     accruedInterest: targetLeverage.debtCost, // F7 = L4
@@ -343,7 +333,7 @@ export function calculateLoopingStrategy(
  */
 export function generateROEChartData(
   inputs: LoopingCalculatorInputs,
-  steps: number = 20
+  steps: number = 20,
 ): ROEChartDataPoint[] {
   const { ltvCap } = inputs;
 
@@ -379,29 +369,27 @@ export function generateROEChartData(
 /**
  * Validate inputs and return error messages if any
  */
-export function validateInputs(
-  inputs: LoopingCalculatorInputs
-): string | null {
+export function validateInputs(inputs: LoopingCalculatorInputs): string | null {
   const { ltvCap, liquidationLTV, turnsOfLeverage, capitalDeposited } = inputs;
 
   if (capitalDeposited <= 0) {
-    return "Capital deposited must be greater than 0";
+    return 'Capital deposited must be greater than 0';
   }
 
   if (turnsOfLeverage < 1) {
-    return "Turns of leverage must be at least 1";
+    return 'Turns of leverage must be at least 1';
   }
 
   if (ltvCap >= liquidationLTV) {
-    return "LTV Cap must be less than Liquidation LTV (LLTV)";
+    return 'LTV Cap must be less than Liquidation LTV (LLTV)';
   }
 
   if (ltvCap >= 1 || ltvCap <= 0) {
-    return "LTV Cap must be between 0% and 100%";
+    return 'LTV Cap must be between 0% and 100%';
   }
 
   if (liquidationLTV >= 1 || liquidationLTV <= 0) {
-    return "Liquidation LTV must be between 0% and 100%";
+    return 'Liquidation LTV must be between 0% and 100%';
   }
 
   // Check if target leverage exceeds LTV cap

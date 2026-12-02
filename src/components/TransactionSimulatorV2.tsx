@@ -1,14 +1,11 @@
-import {
-    getChainAddresses,
-    MarketId,
-    MarketParams
-} from "@morpho-org/blue-sdk";
-import { LiquidityLoader } from "@morpho-org/liquidity-sdk-viem";
-import { useState } from "react";
-import { Address, parseEther } from "viem";
-import { WithdrawalDetails } from "../core/publicAllocator";
-import { encodePublicAllocatorReallocationBundle } from "../core/publicAllocatorTx";
-import { initializeClient } from "../utils/client";
+import { getChainAddresses, type MarketId, MarketParams } from '@morpho-org/blue-sdk';
+import { LiquidityLoader } from '@morpho-org/liquidity-sdk-viem';
+import { useState } from 'react';
+import { type Address, parseEther } from 'viem';
+
+import { type WithdrawalDetails } from '../core/publicAllocator';
+import { encodePublicAllocatorReallocationBundle } from '../core/publicAllocatorTx';
+import { initializeClient } from '../utils/client';
 
 type TransactionSimulatorV2Props = {
   networkId: number;
@@ -16,7 +13,7 @@ type TransactionSimulatorV2Props = {
   withdrawalsPerVault: { [vaultAddress: string]: WithdrawalDetails[] };
 };
 
-const simulationUserAddress: Address = "0x7f7A70b5B584C4033CAfD52219a496Df9AFb1af7";
+const simulationUserAddress: Address = '0x7f7A70b5B584C4033CAfD52219a496Df9AFb1af7';
 
 export default function TransactionSimulatorV2({
   networkId,
@@ -24,9 +21,7 @@ export default function TransactionSimulatorV2({
   withdrawalsPerVault,
 }: TransactionSimulatorV2Props) {
   const [isSimulating, setIsSimulating] = useState(false);
-  const [simulationStatus, setSimulationStatus] = useState<
-    "none" | "success" | "error"
-  >("none");
+  const [simulationStatus, setSimulationStatus] = useState<'none' | 'success' | 'error'>('none');
   const [showErrorModal, setShowErrorModal] = useState(false);
 
   const config = getChainAddresses(networkId);
@@ -36,15 +31,18 @@ export default function TransactionSimulatorV2({
   const [error, setError] = useState<Error | null>(null);
 
   const simulateTransaction = async () => {
-    setSimulationStatus("none");
+    setSimulationStatus('none');
     setError(null);
 
     try {
       const { client } = await initializeClient(networkId);
-      const loader = new LiquidityLoader(client as ConstructorParameters<typeof LiquidityLoader>[0], {
-        maxWithdrawalUtilization: {},
-        defaultMaxWithdrawalUtilization: parseEther("1"),
-      });
+      const loader = new LiquidityLoader(
+        client as ConstructorParameters<typeof LiquidityLoader>[0],
+        {
+          maxWithdrawalUtilization: {},
+          defaultMaxWithdrawalUtilization: parseEther('1'),
+        },
+      );
       const { startState } = await loader.fetch(marketId);
 
       const tx = encodePublicAllocatorReallocationBundle(
@@ -57,24 +55,23 @@ export default function TransactionSimulatorV2({
             throw new Error(`Missing public allocator config for vault ${vault}`);
           }
           return publicAllocatorConfig.fee;
-        }
+        },
       );
 
       // Fund the simulation account with ETH if needed (for Anvil/Hardhat)
       try {
-        await (client.request as (args: { method: string; params: unknown[] }) => Promise<unknown>)({
-          method: "anvil_setBalance",
-          params: [simulationUserAddress, `0x${parseEther("1000").toString(16)}`],
-        });
+        await (client.request as (args: { method: string; params: unknown[] }) => Promise<unknown>)(
+          {
+            method: 'anvil_setBalance',
+            params: [simulationUserAddress, `0x${parseEther('1000').toString(16)}`],
+          },
+        );
         console.log(`💰 Funded simulation account ${simulationUserAddress} with 1000 ETH`);
       } catch (fundError) {
-        console.warn(
-          "⚠️ Could not fund account (might not be using Anvil):",
-          fundError
-        );
+        console.warn('⚠️ Could not fund account (might not be using Anvil):', fundError);
       }
 
-      console.log("🚀 Simulating public allocator reallocation bundle...");
+      console.log('🚀 Simulating public allocator reallocation bundle...');
       await client.call({
         to: tx.to as Address,
         data: tx.data,
@@ -82,16 +79,16 @@ export default function TransactionSimulatorV2({
         account: simulationUserAddress,
       });
 
-      console.log("✅ Simulation successful:", {
+      console.log('✅ Simulation successful:', {
         to: tx.to,
         data: tx.data,
         value: tx.value.toString(),
       });
-      setSimulationStatus("success");
+      setSimulationStatus('success');
     } catch (err) {
-      console.error("❌ Simulation failed:", err);
+      console.error('❌ Simulation failed:', err);
       setError(err instanceof Error ? err : new Error(String(err)));
-      setSimulationStatus("error");
+      setSimulationStatus('error');
     }
   };
 
@@ -115,18 +112,15 @@ export default function TransactionSimulatorV2({
           disabled={isSimulating}
           className="px-4 py-2 rounded transition-colors bg-[#5792FF] text-white hover:bg-blue-500/30 disabled:opacity-50"
         >
-          {isSimulating ? "Simulating..." : "Simulate Changes"}
+          {isSimulating ? 'Simulating...' : 'Simulate Changes'}
         </button>
 
-        {simulationStatus === "success" && (
+        {simulationStatus === 'success' && (
           <span className="text-green-400">✓ Simulation validated</span>
         )}
 
-        {simulationStatus === "error" && (
-          <span
-            className="text-red-400 cursor-pointer hover:underline"
-            onClick={handleErrorClick}
-          >
+        {simulationStatus === 'error' && (
+          <span className="text-red-400 cursor-pointer hover:underline" onClick={handleErrorClick}>
             ✗ Simulation failed
           </span>
         )}
@@ -135,12 +129,10 @@ export default function TransactionSimulatorV2({
       {showErrorModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 p-4">
           <div className="bg-gray-800 p-6 rounded-lg shadow-lg max-w-2xl w-full max-h-[80vh] flex flex-col">
-            <h2 className="text-lg font-bold mb-4 text-white">
-              Simulation Error
-            </h2>
+            <h2 className="text-lg font-bold mb-4 text-white">Simulation Error</h2>
             <div className="overflow-y-auto flex-1">
               <pre className="text-red-400 text-sm break-all whitespace-pre-wrap">
-                {error?.message || "Unknown error occurred"}
+                {error?.message || 'Unknown error occurred'}
               </pre>
             </div>
             <button

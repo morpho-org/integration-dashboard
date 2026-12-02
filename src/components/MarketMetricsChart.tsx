@@ -1,11 +1,12 @@
-import { Activity, TrendingUp } from "lucide-react";
-import React, { useEffect, useState } from "react";
-import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts";
-import { formatUnits } from "viem";
-import { fetchAssetPriceDL } from "../fetchers/fetchDLPrice";
-import { formatUsdAmount } from "../utils/utils";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
-import { ChartConfig, ChartContainer } from "./ui/chart";
+import { Activity, TrendingUp } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
+import { formatUnits } from 'viem';
+
+import { fetchAssetPriceDL } from '../fetchers/fetchDLPrice';
+import { formatUsdAmount } from '../utils/utils';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { type ChartConfig, ChartContainer } from './ui/chart';
 
 interface AssetInfo {
   address: string;
@@ -32,8 +33,8 @@ interface MarketMetricsChartProps {
 
 const chartConfig = {
   apy: {
-    label: "Borrow APY",
-    color: "#5792FF",
+    label: 'Borrow APY',
+    color: '#5792FF',
     icon: Activity,
   },
 } satisfies ChartConfig;
@@ -54,27 +55,22 @@ const MarketMetricsChart: React.FC<MarketMetricsChartProps> = ({
         try {
           setIsLoadingPrice(true);
           const ethereum = window as unknown as { ethereum?: { chainId?: string } };
-          const chainId = ethereum.ethereum?.chainId
-            ? parseInt(ethereum.ethereum.chainId, 16)
-            : 1; // Default to Ethereum mainnet
+          const chainId = ethereum.ethereum?.chainId ? parseInt(ethereum.ethereum.chainId, 16) : 1; // Default to Ethereum mainnet
 
-          const priceData = await fetchAssetPriceDL(
-            marketAsset.loanAsset.address,
-            chainId
-          );
+          const priceData = await fetchAssetPriceDL(marketAsset.loanAsset.address, chainId);
 
           if (priceData) {
             setAssetPrice(priceData.price);
           }
         } catch (error) {
-          console.error("Failed to fetch price from DefiLlama:", error);
+          console.error('Failed to fetch price from DefiLlama:', error);
         } finally {
           setIsLoadingPrice(false);
         }
       }
     }
 
-    fetchPrice();
+    void fetchPrice();
   }, [marketAsset]);
 
   if (loading || isLoadingPrice) {
@@ -97,62 +93,88 @@ const MarketMetricsChart: React.FC<MarketMetricsChartProps> = ({
 
   // Utility to format the borrow amount nicely
   const getFormattedBorrowAmount = (amount: bigint) => {
-    if (!marketAsset) return "Loading...";
-    const nativeAmount = Number(
-      formatUnits(amount, Number(marketAsset.loanAsset.decimals ?? 18))
-    );
+    if (!marketAsset) return 'Loading...';
+    const nativeAmount = Number(formatUnits(amount, Number(marketAsset.loanAsset.decimals ?? 18)));
     const usdAmount = nativeAmount * effectivePrice;
     return hasPriceData
       ? formatUsdAmount(usdAmount, 1)
-      : `${nativeAmount.toFixed(2)} ${marketAsset.loanAsset.symbol || ""}`;
+      : `${nativeAmount.toFixed(2)} ${marketAsset.loanAsset.symbol || ''}`;
   };
 
   // Calculate total liquidity in USD for X-axis labels
-  const totalLiquidityUsd = marketAsset && simulationSeries.initialLiquidity
-    ? Number(formatUnits(simulationSeries.initialLiquidity, Number(marketAsset.loanAsset.decimals ?? 18))) * effectivePrice
-    : 0;
+  const totalLiquidityUsd =
+    marketAsset && simulationSeries.initialLiquidity
+      ? Number(
+          formatUnits(
+            simulationSeries.initialLiquidity,
+            Number(marketAsset.loanAsset.decimals ?? 18),
+          ),
+        ) * effectivePrice
+      : 0;
 
   // Create comprehensive chart data for every 1% (for hover) and mark 10% intervals (for display)
   const createStandardizedData = () => {
     const standardData = [];
-    for (let i = 0; i <= 100; i += 1) { // Every 1% for smooth hover
+    for (let i = 0; i <= 100; i += 1) {
+      // Every 1% for smooth hover
       // Find closest data point or interpolate
-      const closestIndex = simulationSeries.percentages.findIndex(p => Math.abs(p - i) < 0.5);
-      
+      const closestIndex = simulationSeries.percentages.findIndex((p) => Math.abs(p - i) < 0.5);
+
       if (closestIndex !== -1) {
         // Use existing data point
         standardData.push({
           percentage: i,
           percentageLabel: `${i}%`,
-          apy: simulationSeries.apySeries[closestIndex],
-          utilization: simulationSeries.utilizationSeries[closestIndex],
-          borrowAmount: simulationSeries.borrowAmounts[closestIndex],
-          borrowAmountFormatted: getFormattedBorrowAmount(simulationSeries.borrowAmounts[closestIndex]),
+          apy: simulationSeries.apySeries[closestIndex]!,
+          utilization: simulationSeries.utilizationSeries[closestIndex]!,
+          borrowAmount: simulationSeries.borrowAmounts[closestIndex]!,
+          borrowAmountFormatted: getFormattedBorrowAmount(
+            simulationSeries.borrowAmounts[closestIndex]!,
+          ),
           usdValue: formatUsdAmount((i / 100) * totalLiquidityUsd, 0),
           showDot: i % 10 === 0, // Only show dots at 10% intervals
-          showTick: i % 10 === 0 // Only show X-axis ticks at 10% intervals
+          showTick: i % 10 === 0, // Only show X-axis ticks at 10% intervals
         });
       } else {
         // Interpolate between closest points
-        const lowerIndex = simulationSeries.percentages.findIndex(p => p > i) - 1;
+        const lowerIndex = simulationSeries.percentages.findIndex((p) => p > i) - 1;
         const upperIndex = lowerIndex + 1;
-        
+
         if (lowerIndex >= 0 && upperIndex < simulationSeries.percentages.length) {
-          const lowerPerc = simulationSeries.percentages[lowerIndex];
-          const upperPerc = simulationSeries.percentages[upperIndex];
+          const lowerPerc = simulationSeries.percentages[lowerIndex]!;
+          const upperPerc = simulationSeries.percentages[upperIndex]!;
           const ratio = (i - lowerPerc) / (upperPerc - lowerPerc);
-          
-          const interpolatedApy = simulationSeries.apySeries[lowerIndex] + 
-            (simulationSeries.apySeries[upperIndex] - simulationSeries.apySeries[lowerIndex]) * ratio;
-          const interpolatedUtilization = simulationSeries.utilizationSeries[lowerIndex] + 
-            (simulationSeries.utilizationSeries[upperIndex] - simulationSeries.utilizationSeries[lowerIndex]) * ratio;
-          
+
+          const interpolatedApy =
+            simulationSeries.apySeries[lowerIndex]! +
+            (simulationSeries.apySeries[upperIndex]! - simulationSeries.apySeries[lowerIndex]!) *
+              ratio;
+          const interpolatedUtilization =
+            simulationSeries.utilizationSeries[lowerIndex]! +
+            (simulationSeries.utilizationSeries[upperIndex]! -
+              simulationSeries.utilizationSeries[lowerIndex]!) *
+              ratio;
+
           // Calculate interpolated borrow amount
-          const lowerAmount = Number(formatUnits(simulationSeries.borrowAmounts[lowerIndex], Number(marketAsset?.loanAsset.decimals ?? 18)));
-          const upperAmount = Number(formatUnits(simulationSeries.borrowAmounts[upperIndex], Number(marketAsset?.loanAsset.decimals ?? 18)));
+          const lowerAmount = Number(
+            formatUnits(
+              simulationSeries.borrowAmounts[lowerIndex]!,
+              Number(marketAsset?.loanAsset.decimals ?? 18),
+            ),
+          );
+          const upperAmount = Number(
+            formatUnits(
+              simulationSeries.borrowAmounts[upperIndex]!,
+              Number(marketAsset?.loanAsset.decimals ?? 18),
+            ),
+          );
           const interpolatedAmount = lowerAmount + (upperAmount - lowerAmount) * ratio;
-          const interpolatedAmountBigInt = BigInt(Math.round(interpolatedAmount * Math.pow(10, Number(marketAsset?.loanAsset.decimals ?? 18))));
-          
+          const interpolatedAmountBigInt = BigInt(
+            Math.round(
+              interpolatedAmount * Math.pow(10, Number(marketAsset?.loanAsset.decimals ?? 18)),
+            ),
+          );
+
           standardData.push({
             percentage: i,
             percentageLabel: `${i}%`,
@@ -162,7 +184,7 @@ const MarketMetricsChart: React.FC<MarketMetricsChartProps> = ({
             borrowAmountFormatted: getFormattedBorrowAmount(interpolatedAmountBigInt),
             usdValue: formatUsdAmount((i / 100) * totalLiquidityUsd, 0),
             showDot: i % 10 === 0,
-            showTick: i % 10 === 0
+            showTick: i % 10 === 0,
           });
         } else {
           // Use edge case values
@@ -170,13 +192,15 @@ const MarketMetricsChart: React.FC<MarketMetricsChartProps> = ({
           standardData.push({
             percentage: i,
             percentageLabel: `${i}%`,
-            apy: simulationSeries.apySeries[edgeIndex],
-            utilization: simulationSeries.utilizationSeries[edgeIndex],
-            borrowAmount: simulationSeries.borrowAmounts[edgeIndex],
-            borrowAmountFormatted: getFormattedBorrowAmount(simulationSeries.borrowAmounts[edgeIndex]),
+            apy: simulationSeries.apySeries[edgeIndex]!,
+            utilization: simulationSeries.utilizationSeries[edgeIndex]!,
+            borrowAmount: simulationSeries.borrowAmounts[edgeIndex]!,
+            borrowAmountFormatted: getFormattedBorrowAmount(
+              simulationSeries.borrowAmounts[edgeIndex]!,
+            ),
             usdValue: formatUsdAmount((i / 100) * totalLiquidityUsd, 0),
             showDot: i % 10 === 0,
-            showTick: i % 10 === 0
+            showTick: i % 10 === 0,
           });
         }
       }
@@ -187,52 +211,45 @@ const MarketMetricsChart: React.FC<MarketMetricsChartProps> = ({
   const chartData = createStandardizedData();
 
   const maxApy = Math.max(...simulationSeries.apySeries);
-  const maxAvailableLiquidity = marketAsset && simulationSeries.initialLiquidity
-    ? hasPriceData
-      ? formatUsdAmount(
-          Number(
+  const maxAvailableLiquidity =
+    marketAsset && simulationSeries.initialLiquidity
+      ? hasPriceData
+        ? formatUsdAmount(
+            Number(
+              formatUnits(
+                simulationSeries.initialLiquidity,
+                Number(marketAsset.loanAsset.decimals ?? 18),
+              ),
+            ) * effectivePrice,
+            2,
+          )
+        : `${Number(
             formatUnits(
               simulationSeries.initialLiquidity,
-              Number(marketAsset.loanAsset.decimals ?? 18)
-            )
-          ) * effectivePrice,
-          2
-        )
-      : `${Number(
-          formatUnits(
-            simulationSeries.initialLiquidity,
-            Number(marketAsset.loanAsset.decimals ?? 18)
-          )
-        ).toFixed(2)} ${marketAsset.loanAsset.symbol || ""}`
-    : "Loading...";
+              Number(marketAsset.loanAsset.decimals ?? 18),
+            ),
+          ).toFixed(2)} ${marketAsset.loanAsset.symbol || ''}`
+      : 'Loading...';
 
   // Custom X-axis tick component with percentage and USD values (only for 10% intervals)
-  const CustomXAxisTick = ({ x = 0, y = 0, payload = { value: 0 } }: { x?: number; y?: number; payload?: { value: number } }) => {
-    const data = chartData.find(d => d.percentage === payload?.value && d.showTick);
+  const CustomXAxisTick = ({
+    x = 0,
+    y = 0,
+    payload = { value: 0 },
+  }: {
+    x?: number;
+    y?: number;
+    payload?: { value: number };
+  }) => {
+    const data = chartData.find((d) => d.percentage === payload?.value && d.showTick);
     if (!data) return null;
 
     return (
       <g transform={`translate(${x},${y})`}>
-        <text 
-          x={0} 
-          y={0} 
-          dy={14} 
-          textAnchor="middle" 
-          fill="#666" 
-          fontSize="11"
-          className="text-xs"
-        >
+        <text x={0} y={0} dy={14} textAnchor="middle" fill="#666" fontSize="11" className="text-xs">
           {data.percentageLabel}
         </text>
-        <text 
-          x={0} 
-          y={0} 
-          dy={30} 
-          textAnchor="middle" 
-          fill="#888" 
-          fontSize="9"
-          className="text-xs"
-        >
+        <text x={0} y={0} dy={30} textAnchor="middle" fill="#888" fontSize="9" className="text-xs">
           {data.usdValue}
         </text>
       </g>
@@ -240,16 +257,22 @@ const MarketMetricsChart: React.FC<MarketMetricsChartProps> = ({
   };
 
   // Custom tooltip component
-  const CustomTooltip = ({ active, payload }: { active?: boolean; payload?: Array<{ payload: typeof chartData[number] }> }) => {
+  const CustomTooltip = ({
+    active,
+    payload,
+  }: {
+    active?: boolean;
+    payload?: Array<{ payload: (typeof chartData)[number] }>;
+  }) => {
     if (active && payload && payload.length) {
-      const data = payload[0].payload;
+      const data = payload[0]!.payload;
       return (
         <div className="bg-background border border-border rounded-lg p-2 shadow-lg">
           <p className="font-medium text-xs mb-1">{data.percentageLabel} of Available Liquidity</p>
           <div className="space-y-1 text-xs">
             <div className="flex justify-between gap-3">
               <span className="text-muted-foreground">Borrow APY:</span>
-              <span className="font-medium" style={{ color: "#5792FF" }}>
+              <span className="font-medium" style={{ color: '#5792FF' }}>
                 {data.apy.toFixed(2)}%
               </span>
             </div>
@@ -277,7 +300,8 @@ const MarketMetricsChart: React.FC<MarketMetricsChartProps> = ({
       <Card>
         <CardContent className="p-4">
           <div className="p-3 bg-yellow-100 text-yellow-800 text-sm rounded-lg">
-            ⚠️ Price data unavailable for this market on the current chain. Some USD values may not display correctly.
+            ⚠️ Price data unavailable for this market on the current chain. Some USD values may not
+            display correctly.
           </div>
         </CardContent>
       </Card>
@@ -303,9 +327,7 @@ const MarketMetricsChart: React.FC<MarketMetricsChartProps> = ({
           <Activity className="h-5 w-5" />
           Market Borrow Simulation
         </CardTitle>
-        <CardDescription>
-          Borrow APY in function of the future borrow liquidity
-        </CardDescription>
+        <CardDescription>Borrow APY in function of the future borrow liquidity</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="h-[350px] w-full">
@@ -326,6 +348,7 @@ const MarketMetricsChart: React.FC<MarketMetricsChartProps> = ({
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+            {/* oxlint-disable react/static-components -- Recharts accepts local renderers. */}
             <XAxis
               dataKey="percentage"
               tickLine={false}
@@ -345,7 +368,11 @@ const MarketMetricsChart: React.FC<MarketMetricsChartProps> = ({
             />
             <Tooltip
               content={<CustomTooltip />}
-              cursor={{ stroke: "hsl(var(--muted-foreground))", strokeWidth: 1, strokeDasharray: "3 3" }}
+              cursor={{
+                stroke: 'hsl(var(--muted-foreground))',
+                strokeWidth: 1,
+                strokeDasharray: '3 3',
+              }}
             />
             <Area
               dataKey="apy"
@@ -354,7 +381,7 @@ const MarketMetricsChart: React.FC<MarketMetricsChartProps> = ({
               stroke="#5792FF"
               strokeWidth={2}
               dot={(props) => {
-                const data = chartData.find(d => d.percentage === props.payload?.percentage);
+                const data = chartData.find((d) => d.percentage === props.payload?.percentage);
                 if (!data?.showDot || props.cx == null || props.cy == null) {
                   return <g key={`dot-empty-${props.index}`} />;
                 }
@@ -369,11 +396,11 @@ const MarketMetricsChart: React.FC<MarketMetricsChartProps> = ({
                   />
                 );
               }}
-              activeDot={{ r: 6, strokeWidth: 0, fill: "#5792FF" }}
+              activeDot={{ r: 6, strokeWidth: 0, fill: '#5792FF' }}
             />
           </AreaChart>
         </ChartContainer>
-        
+
         {/* Additional Metrics */}
         <div className="mt-3 flex justify-center">
           <div className="grid grid-cols-3 gap-6 text-xs">
@@ -387,7 +414,9 @@ const MarketMetricsChart: React.FC<MarketMetricsChartProps> = ({
             </div>
             <div className="text-center">
               <div className="text-muted-foreground mb-1">Current Utilization</div>
-              <div className="font-semibold">{simulationSeries.utilizationSeries[0].toFixed(2)}%</div>
+              <div className="font-semibold">
+                {simulationSeries.utilizationSeries[0]!.toFixed(2)}%
+              </div>
             </div>
           </div>
         </div>

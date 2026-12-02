@@ -1,15 +1,12 @@
-import {
-    getChainAddresses,
-    MarketId,
-    MarketParams
-} from "@morpho-org/blue-sdk";
-import { LiquidityLoader } from "@morpho-org/liquidity-sdk-viem";
-import { useState } from "react";
-import { Address, parseEther } from "viem";
-import { useAccount, useSendTransaction, useWaitForTransactionReceipt } from "wagmi";
-import { WithdrawalDetails } from "../core/publicAllocator";
-import { encodePublicAllocatorReallocationBundle } from "../core/publicAllocatorTx";
-import { initializeClient } from "../utils/client";
+import { getChainAddresses, type MarketId, MarketParams } from '@morpho-org/blue-sdk';
+import { LiquidityLoader } from '@morpho-org/liquidity-sdk-viem';
+import { useState } from 'react';
+import { type Address, parseEther } from 'viem';
+import { useAccount, useSendTransaction, useWaitForTransactionReceipt } from 'wagmi';
+
+import { type WithdrawalDetails } from '../core/publicAllocator';
+import { encodePublicAllocatorReallocationBundle } from '../core/publicAllocatorTx';
+import { initializeClient } from '../utils/client';
 
 type TransactionSenderV2Props = {
   networkId: number;
@@ -33,18 +30,16 @@ export default function TransactionSenderV2({
 
   const supplyMarketParams = MarketParams.get(marketId);
 
-  const {
-    isLoading: isTransactionPending,
-    isSuccess: isTransactionSuccessful,
-  } = useWaitForTransactionReceipt({
-    hash: txHash,
-  });
+  const { isLoading: isTransactionPending, isSuccess: isTransactionSuccessful } =
+    useWaitForTransactionReceipt({
+      hash: txHash,
+    });
 
   const handleSendTransaction = async (event: React.MouseEvent) => {
     event.stopPropagation();
 
     if (!userAddress) {
-      console.error("User address not available");
+      console.error('User address not available');
       return;
     }
 
@@ -52,10 +47,13 @@ export default function TransactionSenderV2({
 
     try {
       const { client } = await initializeClient(networkId);
-      const loader = new LiquidityLoader(client as ConstructorParameters<typeof LiquidityLoader>[0], {
-        maxWithdrawalUtilization: {},
-        defaultMaxWithdrawalUtilization: parseEther("1"),
-      });
+      const loader = new LiquidityLoader(
+        client as ConstructorParameters<typeof LiquidityLoader>[0],
+        {
+          maxWithdrawalUtilization: {},
+          defaultMaxWithdrawalUtilization: parseEther('1'),
+        },
+      );
       const { startState } = await loader.fetch(marketId);
 
       const tx = encodePublicAllocatorReallocationBundle(
@@ -68,7 +66,7 @@ export default function TransactionSenderV2({
             throw new Error(`Missing public allocator config for vault ${vault}`);
           }
           return publicAllocatorConfig.fee;
-        }
+        },
       );
 
       const result = await sendTransactionAsync({
@@ -79,9 +77,9 @@ export default function TransactionSenderV2({
 
       setTxHash(result);
       setIsTransactionSent(true);
-      console.log("✅ Transaction sent:", result);
+      console.log('✅ Transaction sent:', result);
     } catch (error) {
-      console.error("❌ Transaction failed:", error);
+      console.error('❌ Transaction failed:', error);
     } finally {
       setIsPreparingTx(false);
     }
@@ -107,11 +105,7 @@ export default function TransactionSenderV2({
         onClick={handleSendTransaction}
         disabled={isPreparingTx || isTransactionPending || isTransactionSent}
       >
-        {isPreparingTx
-          ? "Preparing..."
-          : isTransactionPending
-          ? "Sending..."
-          : "Send Transaction"}
+        {isPreparingTx ? 'Preparing...' : isTransactionPending ? 'Sending...' : 'Send Transaction'}
       </button>
       {isTransactionSuccessful && (
         <div className="mt-2 text-green-500">Transaction successful!</div>
