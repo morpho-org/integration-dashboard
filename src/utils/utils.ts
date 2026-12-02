@@ -1,19 +1,22 @@
-import { encodeAbiParameters, keccak256 } from "viem";
+import { encodeAbiParameters, keccak256 } from 'viem';
+
 import {
-    chainMapping, getNetworkDBBlockingFlowCapsKey, getNetworkId,
-    getNetworkName
-} from "../config/chains";
-import { pow10 } from "./maths";
+  chainMapping,
+  getNetworkDBBlockingFlowCapsKey,
+  getNetworkId,
+  getNetworkName,
+} from '../config/chains';
+import { pow10 } from './maths';
 import {
-    Apys,
-    Asset,
-    MarketParams,
-    MarketWithWarning,
-    MarketWithWarningAPIData,
-    Range,
-    VaultReallocationData,
-    Withdrawal
-} from "./types";
+  Apys,
+  Asset,
+  MarketParams,
+  MarketWithWarning,
+  MarketWithWarningAPIData,
+  Range,
+  VaultReallocationData,
+  Withdrawal,
+} from './types';
 
 // Re-export for backward compatibility
 export { getNetworkId, getNetworkName, getNetworkDBBlockingFlowCapsKey, chainMapping };
@@ -33,11 +36,11 @@ export const isUtilizationOutOfRange = (utilization: bigint, range: Range) => {
 export const getMarketId = (market: MarketParams) => {
   const encodedMarket = encodeAbiParameters(
     [
-      { name: "loanToken", type: "address" },
-      { name: "collateralToken", type: "address" },
-      { name: "oracle", type: "address" },
-      { name: "irm", type: "address" },
-      { name: "lltv", type: "uint256" },
+      { name: 'loanToken', type: 'address' },
+      { name: 'collateralToken', type: 'address' },
+      { name: 'oracle', type: 'address' },
+      { name: 'irm', type: 'address' },
+      { name: 'lltv', type: 'uint256' },
     ],
     [
       market.loanToken as `0x${string}`,
@@ -45,7 +48,7 @@ export const getMarketId = (market: MarketParams) => {
       market.oracle as `0x${string}`,
       market.irm as `0x${string}`,
       market.lltv,
-    ]
+    ],
   );
   return keccak256(encodedMarket);
 };
@@ -53,7 +56,7 @@ export const getMarketId = (market: MarketParams) => {
 export const getMarketName = (
   loanSymbol: string,
   collateralSymbol: string | null,
-  lltv: bigint
+  lltv: bigint,
 ): string => {
   if (!collateralSymbol) {
     return `${loanSymbol} idle market`;
@@ -67,8 +70,8 @@ export const formatWAD = (wad: bigint, precision = 2) => {
 };
 
 export const formatUsdAmount = (amount: number, precision = 2) => {
-  if (amount === 0) return "$0";
-  if (+amount.toFixed(precision) === 0) return "<$0.01";
+  if (amount === 0) return '$0';
+  if (+amount.toFixed(precision) === 0) return '<$0.01';
 
   if (amount / 1000 < 1) return `$${amount.toFixed(precision)}`;
 
@@ -81,70 +84,49 @@ export const formatUsdAmount = (amount: number, precision = 2) => {
   return `$${(amount / 1e12).toFixed(precision)}T`;
 };
 
-export const formatTokenAmount = (
-  amount: bigint,
-  asset: Asset,
-  precision = 2
-) => {
+export const formatTokenAmount = (amount: bigint, asset: Asset, precision = 2) => {
   const assets = Number(amount) / Number(pow10(asset.decimals));
   if (assets < 1000) return `${assets.toFixed(precision)} ${asset.symbol}`;
-  if (assets < 1e6)
-    return `${(assets / 1000).toFixed(precision)}K ${asset.symbol}`;
-  if (assets < 1e9)
-    return `${(assets / 1e6).toFixed(precision)}M ${asset.symbol}`;
-  if (assets < 1e12)
-    return `${(assets / 1e9).toFixed(precision)}B ${asset.symbol}`;
+  if (assets < 1e6) return `${(assets / 1000).toFixed(precision)}K ${asset.symbol}`;
+  if (assets < 1e9) return `${(assets / 1e6).toFixed(precision)}M ${asset.symbol}`;
+  if (assets < 1e12) return `${(assets / 1e9).toFixed(precision)}B ${asset.symbol}`;
   return `${(assets / 1e12).toFixed(precision)}T ${asset.symbol}`;
 };
 
 export const formatMarketLink = (id: string, networkId: number) => {
-  return `https://app.morpho.org/market?id=${id}&network=${getNetworkName(
-    networkId
-  )}`;
+  return `https://app.morpho.org/market?id=${id}&network=${getNetworkName(networkId)}`;
 };
 
 export const formatVaultLink = (address: string, networkId: number) => {
-  return `https://app.morpho.org/vault?vault=${address}&network=${getNetworkName(
-    networkId
-  )}`;
+  return `https://app.morpho.org/vault?vault=${address}&network=${getNetworkName(networkId)}`;
 };
 
 export const sortWithdrawals = (withdrawals: Withdrawal[]) => {
   return withdrawals.sort(
-    (a, b) =>
-      parseInt(getMarketId(a.marketParams)) -
-      parseInt(getMarketId(b.marketParams))
+    (a, b) => parseInt(getMarketId(a.marketParams)) - parseInt(getMarketId(b.marketParams)),
   );
 };
 
 export const sortVaultReallocationData = (vaults: VaultReallocationData[]) => {
-  const vaultWithReallocation = vaults.filter(
-    (vault) => vault.reallocation !== undefined
-  );
-  const vaultWithoutReallocation = vaults.filter(
-    (vault) => vault.reallocation === undefined
-  );
+  const vaultWithReallocation = vaults.filter((vault) => vault.reallocation !== undefined);
+  const vaultWithoutReallocation = vaults.filter((vault) => vault.reallocation === undefined);
 
   return [
-    ...vaultWithReallocation.sort(
-      (a, b) => b.reallocation!.totalUsd - a.reallocation!.totalUsd
-    ),
-    ...vaultWithoutReallocation.sort(
-      (a, b) => b.vault.totalAssetsUsd - a.vault.totalAssetsUsd
-    ),
+    ...vaultWithReallocation.sort((a, b) => b.reallocation!.totalUsd - a.reallocation!.totalUsd),
+    ...vaultWithoutReallocation.sort((a, b) => b.vault.totalAssetsUsd - a.vault.totalAssetsUsd),
   ];
 };
 
 export const formatMarketWithWarning = (
   market: MarketWithWarningAPIData,
-  networkId: number
+  networkId: number,
 ): MarketWithWarning => {
   const warnings = market.warnings!;
-  const red = warnings.some((warning) => warning.level === "RED");
+  const red = warnings.some((warning) => warning.level === 'RED');
   const name = getMarketName(
     market.loanAsset.symbol,
     market.collateralAsset ? market.collateralAsset.symbol : null,
-    market.lltv
+    market.lltv,
   );
   const link = formatMarketLink(market.uniqueKey, networkId);
   return {
@@ -161,7 +143,7 @@ export const formatMarketWithWarning = (
 };
 
 export const extractIdFromUrl = (url: string) => {
-  return url.split("id=")[1].split("&")[0];
+  return url.split('id=')[1].split('&')[0];
 };
 
 export const handleLinkClick = (event: React.MouseEvent) => {

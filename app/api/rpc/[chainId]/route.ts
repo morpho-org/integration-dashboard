@@ -14,22 +14,22 @@
  * Body: JSON-RPC request (single or batched)
  */
 
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from 'next/server';
 
 /**
  * Mapping of chain IDs to their RPC environment variable keys.
  * These env vars should NOT have the NEXT_PUBLIC_ prefix to keep them server-only.
  */
 const CHAIN_ID_TO_RPC_ENV_KEY: Record<number, string> = {
-  1: "RPC_URL_MAINNET",
-  10: "RPC_URL_OPTIMISM",
-  8453: "RPC_URL_BASE",
-  137: "RPC_URL_POLYGON",
-  130: "RPC_URL_UNICHAIN",
-  42161: "RPC_URL_ARBITRUM",
-  747474: "RPC_URL_KATANA",
-  143: "RPC_URL_MONAD",
-  988: "RPC_URL_STABLE",
+  1: 'RPC_URL_MAINNET',
+  10: 'RPC_URL_OPTIMISM',
+  8453: 'RPC_URL_BASE',
+  137: 'RPC_URL_POLYGON',
+  130: 'RPC_URL_UNICHAIN',
+  42161: 'RPC_URL_ARBITRUM',
+  747474: 'RPC_URL_KATANA',
+  143: 'RPC_URL_MONAD',
+  988: 'RPC_URL_STABLE',
 };
 
 /**
@@ -50,7 +50,7 @@ function getRpcUrl(chainId: number): string | undefined {
  */
 export async function POST(
   request: NextRequest,
-  { params }: { params: Promise<{ chainId: string }> }
+  { params }: { params: Promise<{ chainId: string }> },
 ) {
   try {
     const { chainId: chainIdStr } = await params;
@@ -58,10 +58,7 @@ export async function POST(
 
     // Validate chain ID
     if (isNaN(chainId)) {
-      return NextResponse.json(
-        { error: "Invalid chain ID" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Invalid chain ID' }, { status: 400 });
     }
 
     // Get RPC URL for this chain (server-side only)
@@ -69,7 +66,7 @@ export async function POST(
     if (!rpcUrl) {
       return NextResponse.json(
         { error: `No RPC URL configured for chain ID: ${chainId}` },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -78,9 +75,9 @@ export async function POST(
 
     // Forward the request to the actual RPC provider
     const rpcResponse = await fetch(rpcUrl, {
-      method: "POST",
+      method: 'POST',
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
     });
@@ -88,22 +85,15 @@ export async function POST(
     // Check if the RPC request was successful
     if (!rpcResponse.ok) {
       console.error(`RPC request failed for chain ${chainId}:`, rpcResponse.status);
-      return NextResponse.json(
-        { error: "RPC request failed" },
-        { status: rpcResponse.status }
-      );
+      return NextResponse.json({ error: 'RPC request failed' }, { status: rpcResponse.status });
     }
 
     // Return the RPC response to the client
     const data = await rpcResponse.json();
     return NextResponse.json(data);
-
   } catch (error) {
-    console.error("RPC proxy error:", error);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
+    console.error('RPC proxy error:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
 
@@ -114,8 +104,8 @@ export async function OPTIONS() {
   return new NextResponse(null, {
     status: 200,
     headers: {
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
     },
   });
 }

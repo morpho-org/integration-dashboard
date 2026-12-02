@@ -10,17 +10,17 @@ minimumReleaseAge: 10080
 #   morpho-sdk@5.4.1 / midnight-sdk@1.3.0 -> 2026-07-31 08:12 UTC
 # REVERT this exclude list after 2026-07-31 08:12 UTC once quarantine lapses.
 minimumReleaseAgeExclude:
-  - "@morpho-org/morpho-sdk"
-  - "@morpho-org/liquidity-sdk-viem"
-  - "@morpho-org/midnight-sdk"
+  - '@morpho-org/morpho-sdk'
+  - '@morpho-org/liquidity-sdk-viem'
+  - '@morpho-org/midnight-sdk'
 allowBuilds:
-  "bufferutil": true
-  "keccak": true
-  "sharp": true
-  "unrs-resolver": true
-  "utf-8-validate": true
+  'bufferutil': true
+  'keccak': true
+  'sharp': true
+  'unrs-resolver': true
+  'utf-8-validate': true
 overrides:
-  "@coinbase/cdp-sdk>axios": "1.15.2"
-  "axios-retry>axios": "1.15.2"
-  "immer": "11.1.6"
-  "next>postcss": "8.5.14"
+  '@coinbase/cdp-sdk>axios': '1.15.2'
+  'axios-retry>axios': '1.15.2'
+  'immer': '11.1.6'
+  'next>postcss': '8.5.14'

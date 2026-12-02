@@ -1,10 +1,11 @@
-import { ConnectButton } from "@rainbow-me/rainbowkit";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import React from "react";
-import styled from "styled-components";
-import { useChainId } from "wagmi";
-import { CHAIN_ID_TO_NETWORK, SupportedNetwork } from "../types/networks";
+import { ConnectButton } from '@rainbow-me/rainbowkit';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import React from 'react';
+import styled from 'styled-components';
+import { useChainId } from 'wagmi';
+
+import { CHAIN_ID_TO_NETWORK, SupportedNetwork } from '../types/networks';
 
 const NavBarWrapper = styled.div`
   display: flex;
@@ -24,13 +25,12 @@ const NavLinks = styled.div`
 
 const NavLink = styled(Link)<{ $active?: boolean }>`
   font-size: 0.85rem;
-  font-weight: ${(props) => (props.$active ? "600" : "500")};
-  color: ${(props) => (props.$active ? "#ffffff" : "rgba(255, 255, 255, 0.7)")};
+  font-weight: ${(props) => (props.$active ? '600' : '500')};
+  color: ${(props) => (props.$active ? '#ffffff' : 'rgba(255, 255, 255, 0.7)')};
   text-decoration: none;
   padding: 4px 10px;
   border-radius: 6px;
-  background-color: ${(props) =>
-    props.$active ? "rgba(255, 255, 255, 0.15)" : "transparent"};
+  background-color: ${(props) => (props.$active ? 'rgba(255, 255, 255, 0.15)' : 'transparent')};
   transition: all 0.2s;
 
   &:hover {
@@ -53,7 +53,6 @@ const NetworkContainer = styled.div`
   max-height: 32px;
 `;
 
-
 type NavBarProps = {
   currentNetwork: SupportedNetwork;
   onNetworkSwitch: (network: SupportedNetwork) => void;
@@ -73,7 +72,7 @@ const NavBar: React.FC<NavBarProps> = ({ currentNetwork, onNetworkSwitch }) => {
 
   // Map chainId to network name
   const getNetworkFromChainId = (chainId: number): SupportedNetwork => {
-    return CHAIN_ID_TO_NETWORK[chainId] || "ethereum";
+    return CHAIN_ID_TO_NETWORK[chainId] || 'ethereum';
   };
 
   // Use connected wallet's chainId as the current network
@@ -97,31 +96,18 @@ const NavBar: React.FC<NavBarProps> = ({ currentNetwork, onNetworkSwitch }) => {
   return (
     <NavBarWrapper>
       <NavLinks>
-        <NavLink
-          href="/manual-reallocation"
-          $active={pathname === "/manual-reallocation"}
-        >
+        <NavLink href="/manual-reallocation" $active={pathname === '/manual-reallocation'}>
           Manual Reallocation
         </NavLink>
         <NavSeparator>|</NavSeparator>
-        <NavLink
-          href="/looping-calculator"
-          $active={pathname === "/looping-calculator"}
-        >
+        <NavLink href="/looping-calculator" $active={pathname === '/looping-calculator'}>
           Looping Calculator
         </NavLink>
       </NavLinks>
       <NetworkContainer>
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <ConnectButton.Custom>
-            {({
-              account,
-              chain,
-              openAccountModal,
-              openChainModal,
-              openConnectModal,
-              mounted,
-            }) => {
+            {({ account, chain, openAccountModal, openChainModal, openConnectModal, mounted }) => {
               const ready = mounted;
               const connected = ready && account && chain;
 
@@ -240,7 +226,9 @@ const NavBar: React.FC<NavBarProps> = ({ currentNetwork, onNetworkSwitch }) => {
                               )}
                             </div>
                           )}
-                          {(chain.name || '').length > 8 ? (chain.name || '').substring(0, 8) + '...' : (chain.name || 'Unknown')}
+                          {(chain.name || '').length > 8
+                            ? (chain.name || '').substring(0, 8) + '...'
+                            : chain.name || 'Unknown'}
                         </button>
 
                         <button
@@ -266,10 +254,9 @@ const NavBar: React.FC<NavBarProps> = ({ currentNetwork, onNetworkSwitch }) => {
                             target.style.backgroundColor = 'white';
                           }}
                         >
-                          {account.displayName.length > 10 
+                          {account.displayName.length > 10
                             ? `${account.displayName.substring(0, 6)}...${account.displayName.substring(account.displayName.length - 4)}`
-                            : account.displayName
-                          }
+                            : account.displayName}
                         </button>
                       </div>
                     );

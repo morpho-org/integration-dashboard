@@ -1,28 +1,19 @@
-import { PublicClient } from "viem";
-import {
-    BLOCKING_FLOW_CAPS_API,
-    BLUE_API,
-    TARGET_API
-} from "../config/constants";
-import {
-    Asset,
-    BlockingFlowCaps,
-    MarketWithWarning,
-    MarketWithWarningAPIData,
-    MetaMorphoAPIData,
-    MetaMorphoVaultData,
-    Strategy
-} from "../utils/types";
-import {
-    formatMarketLink,
-    formatMarketWithWarning,
-    getMarketName
-} from "../utils/utils";
-import { getQueuesAndChecks } from "./chainFetcher";
+import { PublicClient } from 'viem';
 
-export const fetchStrategies = async (
-  networkId: number
-): Promise<Strategy[]> => {
+import { BLOCKING_FLOW_CAPS_API, BLUE_API, TARGET_API } from '../config/constants';
+import {
+  Asset,
+  BlockingFlowCaps,
+  MarketWithWarning,
+  MarketWithWarningAPIData,
+  MetaMorphoAPIData,
+  MetaMorphoVaultData,
+  Strategy,
+} from '../utils/types';
+import { formatMarketLink, formatMarketWithWarning, getMarketName } from '../utils/utils';
+import { getQueuesAndChecks } from './chainFetcher';
+
+export const fetchStrategies = async (networkId: number): Promise<Strategy[]> => {
   try {
     const res = await fetch(`${TARGET_API}?chainId=${networkId}`);
     return await res.json();
@@ -32,9 +23,7 @@ export const fetchStrategies = async (
   }
 };
 
-export const fetchBlockingFlowCaps = async (
-  networkId: number
-): Promise<BlockingFlowCaps[]> => {
+export const fetchBlockingFlowCaps = async (networkId: number): Promise<BlockingFlowCaps[]> => {
   try {
     const res = await fetch(`${BLOCKING_FLOW_CAPS_API}?chainId=${networkId}`);
     return await res.json();
@@ -82,8 +71,8 @@ export const fetchMorphoVaultsAddresses = async (networkId: number) => {
   while (true) {
     try {
       const response = await fetch(BLUE_API, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           query: baseQuery,
           variables: { skip },
@@ -107,7 +96,7 @@ export const fetchMorphoVaultsAddresses = async (networkId: number) => {
 
       skip += PAGE_SIZE;
     } catch (error) {
-      console.error("Error fetching vaults:", error);
+      console.error('Error fetching vaults:', error);
       break;
     }
   }
@@ -119,7 +108,7 @@ export const fetchVaultData = async (
   vaultAddress: string,
   networkId: number,
   client: PublicClient,
-  isWhitelisted?: boolean
+  isWhitelisted?: boolean,
 ): Promise<MetaMorphoVaultData | undefined> => {
   // Define the GraphQL response type
   interface VaultQueryResponse {
@@ -151,7 +140,7 @@ export const fetchVaultData = async (
                 supplyCap: bigint;
               }[];
             };
-          }
+          },
         ];
       };
     };
@@ -212,8 +201,8 @@ export const fetchVaultData = async (
 
   // First, get the vault data from the API
   const response = await fetch(BLUE_API, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query, variables: { vault: vaultAddress } }),
   });
 
@@ -227,8 +216,7 @@ export const fetchVaultData = async (
 
   // Process curators and allocators with null checks
   const curators = vault.state?.curators?.map((curator) => curator.name) || [];
-  const allocators =
-    vault.allocators?.map((allocator) => allocator.address) || [];
+  const allocators = vault.allocators?.map((allocator) => allocator.address) || [];
 
   // Process enabled markets before using them
   const enabledMarkets = vault.state.allocation.map((current) => ({
@@ -236,7 +224,7 @@ export const fetchVaultData = async (
     name: getMarketName(
       current.market.loanAsset.symbol,
       current.market.collateralAsset?.symbol || null,
-      current.market.lltv
+      current.market.lltv,
     ),
     supplyAssets: current.supplyAssets,
     supplyCap: current.supplyCap,
@@ -244,14 +232,13 @@ export const fetchVaultData = async (
   }));
 
   // Now we can fetch queues and checks
-  const { withdrawQueueOrder, supplyQueueOrder, flowCapsAndSafeResults } =
-    await getQueuesAndChecks(
-      vaultAddress,
-      client,
-      enabledMarkets,
-      networkId,
-      vault.state
-    );
+  const { withdrawQueueOrder, supplyQueueOrder, flowCapsAndSafeResults } = await getQueuesAndChecks(
+    vaultAddress,
+    client,
+    enabledMarkets,
+    networkId,
+    vault.state,
+  );
 
   // Process markets with the flow caps data
   const markets = enabledMarkets.map((market) => ({
@@ -268,9 +255,7 @@ export const fetchVaultData = async (
 
   const withdrawQueue = markets
     .sort((a, b) => {
-      return (
-        withdrawQueueOrder.indexOf(a.id) - withdrawQueueOrder.indexOf(b.id)
-      );
+      return withdrawQueueOrder.indexOf(a.id) - withdrawQueueOrder.indexOf(b.id);
     })
     .map((market) => {
       return {
@@ -319,7 +304,7 @@ export const fetchVaultData = async (
 
 export const fetchMarketAssets = async (
   marketId: string,
-  chainId: number
+  chainId: number,
 ): Promise<{ loanAsset: Asset; collateralAsset: Asset }> => {
   const query = `
     query {
@@ -343,8 +328,8 @@ export const fetchMarketAssets = async (
     `;
 
   const response = await fetch(BLUE_API, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query }),
   });
   const data = await response.json();
@@ -357,7 +342,7 @@ export const fetchMarketAssets = async (
 };
 
 export const fetchPublicAllocator = async (
-  networkId: number
+  networkId: number,
 ): Promise<{ publicAllocator: string }> => {
   const query = `
     query {
@@ -378,8 +363,8 @@ export const fetchPublicAllocator = async (
     `;
 
   const response = await fetch(BLUE_API, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query }),
   });
   const data = await response.json();
@@ -390,9 +375,7 @@ export const fetchPublicAllocator = async (
   };
 };
 
-export const fetchSupplingVaultsData = async (
-  marketId: string
-): Promise<MetaMorphoAPIData[]> => {
+export const fetchSupplingVaultsData = async (marketId: string): Promise<MetaMorphoAPIData[]> => {
   const query = `
     query {
       markets(where: { uniqueKey_in: ["${marketId}"]} ) {
@@ -426,15 +409,13 @@ export const fetchSupplingVaultsData = async (
   }`;
 
   const response = await fetch(BLUE_API, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query }),
   });
   const data = await response.json();
 
-  console.log(
-    `${data.data.markets.items[0].supplyingVaults.length} supplying vaults`
-  );
+  console.log(`${data.data.markets.items[0].supplyingVaults.length} supplying vaults`);
 
   return data.data.markets.items[0].supplyingVaults;
 };
@@ -453,17 +434,15 @@ export const fetchAssetData = async (assetAddress: string): Promise<Asset> => {
     }`;
 
   const response = await fetch(BLUE_API, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query }),
   });
   const data = await response.json();
   return data.data.assets.items[0];
 };
 
-export const fetchMarketsWithWarnings = async (
-  networkId: number
-): Promise<MarketWithWarning[]> => {
+export const fetchMarketsWithWarnings = async (networkId: number): Promise<MarketWithWarning[]> => {
   const query = `
     query {
     markets(where: { listed: true, chainId_in: ${networkId}} ) {
@@ -490,35 +469,30 @@ export const fetchMarketsWithWarnings = async (
   }`;
 
   const response = await fetch(BLUE_API, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query }),
   });
   const data = await response.json();
-  const whitelistedMarkets: MarketWithWarningAPIData[] =
-    data.data.markets.items;
+  const whitelistedMarkets: MarketWithWarningAPIData[] = data.data.markets.items;
 
   const marketsWithWarnings = whitelistedMarkets.filter(
-    (market: MarketWithWarningAPIData) => market.warnings.length > 0
+    (market: MarketWithWarningAPIData) => market.warnings.length > 0,
   );
 
   const marketWithRedWarnings = marketsWithWarnings
-    .filter((market) =>
-      market.warnings!.some((warning) => warning.level === "RED")
-    )
+    .filter((market) => market.warnings!.some((warning) => warning.level === 'RED'))
     .map((market) => formatMarketWithWarning(market, networkId));
 
   const marketWithoutRedWarnings = marketsWithWarnings
-    .filter(
-      (market) => !market.warnings!.some((warning) => warning.level === "RED")
-    )
+    .filter((market) => !market.warnings!.some((warning) => warning.level === 'RED'))
     .map((market) => formatMarketWithWarning(market, networkId));
 
   return [...marketWithRedWarnings, ...marketWithoutRedWarnings];
 };
 
 export const fetchMarketWithoutStrategyData = async (
-  id: string
+  id: string,
 ): Promise<MarketWithWarningAPIData> => {
   const query = `
     query {
@@ -537,8 +511,8 @@ export const fetchMarketWithoutStrategyData = async (
   }`;
 
   const response = await fetch(BLUE_API, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query }),
   });
   const data = await response.json();

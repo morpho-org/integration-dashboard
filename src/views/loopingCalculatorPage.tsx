@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from "react";
-import { useQueryStates, parseAsFloat, parseAsInteger } from "nuqs";
+import { useQueryStates, parseAsFloat, parseAsInteger } from 'nuqs';
+import React, { useState, useMemo } from 'react';
 import {
   AreaChart,
   Area,
@@ -9,24 +9,20 @@ import {
   Tooltip as RechartsTooltip,
   ResponsiveContainer,
   ReferenceLine,
-} from "recharts";
-import {
-  LoopingCalculatorInputs,
-  DEFAULT_INPUTS,
-} from "../types/loopingCalculator";
+} from 'recharts';
+
 import {
   calculateLoopingStrategy,
   generateROEChartData,
   validateInputs,
-} from "../core/loopingCalculator";
+} from '../core/loopingCalculator';
+import { LoopingCalculatorInputs, DEFAULT_INPUTS } from '../types/loopingCalculator';
 
 // Custom Tooltip component with 0.3s delay
 const Tooltip = ({ content }: { content: string }) => {
   return (
     <span className="relative inline-block ml-1 group">
-      <span className="text-gray-400 cursor-help hover:text-gray-600 transition-colors">
-        ?
-      </span>
+      <span className="text-gray-400 cursor-help hover:text-gray-600 transition-colors">?</span>
       <span className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 px-2 py-1.5 bg-gray-800 text-white text-xs rounded-md whitespace-normal w-64 text-left z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 delay-300 pointer-events-none shadow-lg">
         {content}
         <span className="absolute left-1/2 -translate-x-1/2 top-full border-4 border-transparent border-t-gray-800" />
@@ -55,9 +51,7 @@ const SimpleCard = ({
         className="flex items-center cursor-pointer mb-2"
         onClick={() => setIsCollapsed(!isCollapsed)}
       >
-        <span className="text-gray-600 mr-2">
-          {isCollapsed ? "\u25bc" : "\u25b2"}
-        </span>
+        <span className="text-gray-600 mr-2">{isCollapsed ? '\u25bc' : '\u25b2'}</span>
         <h3 className="text-l font-semibold">
           {title}
           {tooltip && (
@@ -67,11 +61,7 @@ const SimpleCard = ({
           )}
         </h3>
       </div>
-      <div
-        className={`transition-all duration-300 ${
-          isCollapsed ? "hidden" : "block"
-        }`}
-      >
+      <div className={`transition-all duration-300 ${isCollapsed ? 'hidden' : 'block'}`}>
         {children}
       </div>
     </div>
@@ -101,7 +91,7 @@ const InputField = ({
   tooltip?: string;
 }) => {
   return (
-    <div className={disabled ? "opacity-50" : ""}>
+    <div className={disabled ? 'opacity-50' : ''}>
       <label className="block text-m font-medium mb-1 text-gray-700">
         {label}
         {tooltip && <Tooltip content={tooltip} />}
@@ -116,8 +106,8 @@ const InputField = ({
           max={max}
           step={step}
           className={`w-full px-2 py-1.5 rounded-md border border-gray-300 bg-white text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 transition ${
-            disabled ? "bg-gray-100 cursor-not-allowed" : ""
-          } ${suffix ? "pr-12" : ""}`}
+            disabled ? 'bg-gray-100 cursor-not-allowed' : ''
+          } ${suffix ? 'pr-12' : ''}`}
         />
         {suffix && (
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs">
@@ -184,26 +174,32 @@ const calculatorParsers = {
   ltvCap: parseAsPercent(DEFAULT_INPUTS.ltvCap),
   liquidationLTV: parseAsPercent(DEFAULT_INPUTS.liquidationLTV),
   assetYield: parseAsPercent(DEFAULT_INPUTS.assetYield),
-  turnsOfLeverage: parseAsFloat.withOptions({ clearOnDefault: true }).withDefault(DEFAULT_INPUTS.turnsOfLeverage),
-  capitalDeposited: parseAsInteger.withOptions({ clearOnDefault: true }).withDefault(DEFAULT_INPUTS.capitalDeposited),
+  turnsOfLeverage: parseAsFloat
+    .withOptions({ clearOnDefault: true })
+    .withDefault(DEFAULT_INPUTS.turnsOfLeverage),
+  capitalDeposited: parseAsInteger
+    .withOptions({ clearOnDefault: true })
+    .withDefault(DEFAULT_INPUTS.capitalDeposited),
   navDrop: parseAsPercent(DEFAULT_INPUTS.navDrop),
   insuranceUpfrontCost: parseAsPercent(DEFAULT_INPUTS.insuranceUpfrontCost),
-  coverageDurationDays: parseAsInteger.withOptions({ clearOnDefault: true }).withDefault(DEFAULT_INPUTS.coverageDurationDays),
+  coverageDurationDays: parseAsInteger
+    .withOptions({ clearOnDefault: true })
+    .withDefault(DEFAULT_INPUTS.coverageDurationDays),
   additionalInsuranceCost: parseAsPercent(DEFAULT_INPUTS.additionalInsuranceCost),
 };
 
 // URL keys mapping - short keys for cleaner URLs
 const urlKeys = {
-  borrowRate: "br",
-  ltvCap: "ltv",
-  liquidationLTV: "lltv",
-  assetYield: "ay",
-  turnsOfLeverage: "lev",
-  capitalDeposited: "cap",
-  navDrop: "nav",
-  insuranceUpfrontCost: "entry",
-  coverageDurationDays: "days",
-  additionalInsuranceCost: "exit",
+  borrowRate: 'br',
+  ltvCap: 'ltv',
+  liquidationLTV: 'lltv',
+  assetYield: 'ay',
+  turnsOfLeverage: 'lev',
+  capitalDeposited: 'cap',
+  navDrop: 'nav',
+  insuranceUpfrontCost: 'entry',
+  coverageDurationDays: 'days',
+  additionalInsuranceCost: 'exit',
 };
 
 // How It Works expandable helper - subtle educational component
@@ -220,34 +216,33 @@ const HowItWorks = () => {
           How does this work?
         </span>
         <span className="text-xs text-gray-400 group-hover:text-gray-500 transition-colors">
-          {isExpanded ? "Hide" : "Learn"}
+          {isExpanded ? 'Hide' : 'Learn'}
         </span>
       </div>
       <div
         className={`overflow-hidden transition-all duration-300 ease-in-out ${
-          isExpanded ? "max-h-96 opacity-100 mt-3" : "max-h-0 opacity-0"
+          isExpanded ? 'max-h-96 opacity-100 mt-3' : 'max-h-0 opacity-0'
         }`}
       >
         <div className="text-xs text-gray-500 space-y-2 bg-gray-50 rounded-md p-3">
           <p className="font-medium text-gray-600">What is looping?</p>
           <p>
-            Looping amplifies your yield by repeatedly borrowing against your
-            collateral to buy more of the same asset. For example, 8x leverage
-            means your $1M becomes $8M in exposure.
+            Looping amplifies your yield by repeatedly borrowing against your collateral to buy more
+            of the same asset. For example, 8x leverage means your $1M becomes $8M in exposure.
           </p>
           <p className="font-medium text-gray-600 pt-1">What to expect</p>
           <ul className="list-disc list-inside space-y-1 text-gray-500">
             <li>
-              <span className="text-green-600 font-medium">Loop ROE</span> — your
-              net annualized return
+              <span className="text-green-600 font-medium">Loop ROE</span> — your net annualized
+              return
             </li>
             <li>
-              <span className="text-blue-600 font-medium">Risk Metrics</span> —
-              how much price can drop before liquidation
+              <span className="text-blue-600 font-medium">Risk Metrics</span> — how much price can
+              drop before liquidation
             </li>
             <li>
-              <span className="text-orange-600 font-medium">Unwind</span> — what
-              happens if you exit during a drop
+              <span className="text-orange-600 font-medium">Unwind</span> — what happens if you exit
+              during a drop
             </li>
           </ul>
           <p className="text-gray-400 pt-1 italic">
@@ -277,12 +272,8 @@ const Metric = ({
   large?: boolean;
   tooltip?: string;
 }) => {
-  const colorClass = positive
-    ? "text-green-600"
-    : negative
-      ? "text-red-600"
-      : "text-blue-600";
-  const sizeClass = large ? "text-2xl" : "text-l";
+  const colorClass = positive ? 'text-green-600' : negative ? 'text-red-600' : 'text-blue-600';
+  const sizeClass = large ? 'text-2xl' : 'text-l';
 
   return (
     <div>
@@ -302,18 +293,21 @@ const LoopingCalculatorPage: React.FC = () => {
   const [urlState, setUrlState] = useQueryStates(calculatorParsers, { urlKeys });
 
   // Convert URL state (percentages as whole numbers) to internal format (decimals)
-  const inputs: LoopingCalculatorInputs = useMemo(() => ({
-    borrowRate: urlState.borrowRate / 100,
-    ltvCap: urlState.ltvCap / 100,
-    liquidationLTV: urlState.liquidationLTV / 100,
-    assetYield: urlState.assetYield / 100,
-    turnsOfLeverage: urlState.turnsOfLeverage,
-    capitalDeposited: urlState.capitalDeposited,
-    navDrop: urlState.navDrop / 100,
-    insuranceUpfrontCost: urlState.insuranceUpfrontCost / 100,
-    coverageDurationDays: urlState.coverageDurationDays,
-    additionalInsuranceCost: urlState.additionalInsuranceCost / 100,
-  }), [urlState]);
+  const inputs: LoopingCalculatorInputs = useMemo(
+    () => ({
+      borrowRate: urlState.borrowRate / 100,
+      ltvCap: urlState.ltvCap / 100,
+      liquidationLTV: urlState.liquidationLTV / 100,
+      assetYield: urlState.assetYield / 100,
+      turnsOfLeverage: urlState.turnsOfLeverage,
+      capitalDeposited: urlState.capitalDeposited,
+      navDrop: urlState.navDrop / 100,
+      insuranceUpfrontCost: urlState.insuranceUpfrontCost / 100,
+      coverageDurationDays: urlState.coverageDurationDays,
+      additionalInsuranceCost: urlState.additionalInsuranceCost / 100,
+    }),
+    [urlState],
+  );
 
   // Auto-show slippage section if any slippage params are non-default
   const [showSlippage, setShowSlippage] = useState(() => {
@@ -325,18 +319,20 @@ const LoopingCalculatorPage: React.FC = () => {
   });
 
   // Update a single input field (converts decimal to URL percentage format)
-  const updateInput = (
-    field: keyof LoopingCalculatorInputs,
-    value: number
-  ) => {
+  const updateInput = (field: keyof LoopingCalculatorInputs, value: number) => {
     const percentFields = [
-      "borrowRate", "ltvCap", "liquidationLTV", "assetYield",
-      "navDrop", "insuranceUpfrontCost", "additionalInsuranceCost"
+      'borrowRate',
+      'ltvCap',
+      'liquidationLTV',
+      'assetYield',
+      'navDrop',
+      'insuranceUpfrontCost',
+      'additionalInsuranceCost',
     ];
 
     // Convert decimals to percentage for URL storage
     const urlValue = percentFields.includes(field)
-      ? Number((value * 100).toFixed(2))  // e.g., 0.05 -> 5
+      ? Number((value * 100).toFixed(2)) // e.g., 0.05 -> 5
       : value;
 
     setUrlState({ [field]: urlValue });
@@ -384,25 +380,21 @@ const LoopingCalculatorPage: React.FC = () => {
                     className="flex items-center justify-between cursor-pointer mb-2"
                     onClick={() => setShowSlippage(!showSlippage)}
                   >
-                    <span className="text-m font-medium text-gray-500">
-                      Slippage (Optional)
-                    </span>
-                    <span className="text-xs text-gray-400">
-                      {showSlippage ? "Hide" : "Show"}
-                    </span>
+                    <span className="text-m font-medium text-gray-500">Slippage (Optional)</span>
+                    <span className="text-xs text-gray-400">{showSlippage ? 'Hide' : 'Show'}</span>
                   </div>
                   {showSlippage && (
                     <div className="space-y-3 mt-3">
                       <PercentageInput
                         label="Entry Cost (Annualized)"
                         value={inputs.insuranceUpfrontCost}
-                        onChange={(v) => updateInput("insuranceUpfrontCost", v)}
+                        onChange={(v) => updateInput('insuranceUpfrontCost', v)}
                         tooltip="Annual cost of entry slippage, paid upfront"
                       />
                       <InputField
                         label="Trade Duration"
                         value={inputs.coverageDurationDays}
-                        onChange={(v) => updateInput("coverageDurationDays", v)}
+                        onChange={(v) => updateInput('coverageDurationDays', v)}
                         suffix="days"
                         min={1}
                         max={365}
@@ -411,9 +403,7 @@ const LoopingCalculatorPage: React.FC = () => {
                       <PercentageInput
                         label="Exit Cost"
                         value={inputs.additionalInsuranceCost}
-                        onChange={(v) =>
-                          updateInput("additionalInsuranceCost", v)
-                        }
+                        onChange={(v) => updateInput('additionalInsuranceCost', v)}
                         tooltip="Exit slippage or swap haircut"
                       />
                     </div>
@@ -429,19 +419,19 @@ const LoopingCalculatorPage: React.FC = () => {
                     <PercentageInput
                       label="Borrow Rate (APY)"
                       value={inputs.borrowRate}
-                      onChange={(v) => updateInput("borrowRate", v)}
+                      onChange={(v) => updateInput('borrowRate', v)}
                       tooltip="Annual interest rate for borrowing"
                     />
                     <PercentageInput
                       label="LTV Cap"
                       value={inputs.ltvCap}
-                      onChange={(v) => updateInput("ltvCap", v)}
+                      onChange={(v) => updateInput('ltvCap', v)}
                       tooltip="Maximum LTV allowed by the market"
                     />
                     <PercentageInput
                       label="Liquidation LTV (LLTV)"
                       value={inputs.liquidationLTV}
-                      onChange={(v) => updateInput("liquidationLTV", v)}
+                      onChange={(v) => updateInput('liquidationLTV', v)}
                       tooltip="LTV threshold that triggers liquidation"
                     />
                   </div>
@@ -456,13 +446,13 @@ const LoopingCalculatorPage: React.FC = () => {
                     <PercentageInput
                       label="Asset Yield (APY)"
                       value={inputs.assetYield}
-                      onChange={(v) => updateInput("assetYield", v)}
+                      onChange={(v) => updateInput('assetYield', v)}
                       tooltip="Expected yield on the looped asset"
                     />
                     <InputField
                       label="Turns of Leverage"
                       value={inputs.turnsOfLeverage}
-                      onChange={(v) => updateInput("turnsOfLeverage", v)}
+                      onChange={(v) => updateInput('turnsOfLeverage', v)}
                       suffix="x"
                       min={1}
                       max={20}
@@ -472,7 +462,7 @@ const LoopingCalculatorPage: React.FC = () => {
                     <InputField
                       label="Capital Deposited"
                       value={inputs.capitalDeposited}
-                      onChange={(v) => updateInput("capitalDeposited", v)}
+                      onChange={(v) => updateInput('capitalDeposited', v)}
                       suffix="USD"
                       min={1}
                       tooltip="Initial capital to deposit"
@@ -488,7 +478,7 @@ const LoopingCalculatorPage: React.FC = () => {
                   <PercentageInput
                     label="NAV Drop"
                     value={inputs.navDrop}
-                    onChange={(v) => updateInput("navDrop", v)}
+                    onChange={(v) => updateInput('navDrop', v)}
                     tooltip="Simulated price drop for stress testing"
                   />
                 </div>
@@ -575,7 +565,10 @@ const LoopingCalculatorPage: React.FC = () => {
                 </SimpleCard>
 
                 {/* ROE vs Leverage Chart */}
-                <SimpleCard title="ROE vs Leverage" tooltip="Shows how Return on Equity changes as you increase leverage. Higher leverage amplifies both gains and losses.">
+                <SimpleCard
+                  title="ROE vs Leverage"
+                  tooltip="Shows how Return on Equity changes as you increase leverage. Higher leverage amplifies both gains and losses."
+                >
                   <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart
@@ -583,23 +576,9 @@ const LoopingCalculatorPage: React.FC = () => {
                         margin={{ top: 10, right: 30, left: 0, bottom: 0 }}
                       >
                         <defs>
-                          <linearGradient
-                            id="roeGradient"
-                            x1="0"
-                            y1="0"
-                            x2="0"
-                            y2="1"
-                          >
-                            <stop
-                              offset="5%"
-                              stopColor="#5792FF"
-                              stopOpacity={0.3}
-                            />
-                            <stop
-                              offset="95%"
-                              stopColor="#5792FF"
-                              stopOpacity={0}
-                            />
+                          <linearGradient id="roeGradient" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#5792FF" stopOpacity={0.3} />
+                            <stop offset="95%" stopColor="#5792FF" stopOpacity={0} />
                           </linearGradient>
                         </defs>
                         <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
@@ -616,14 +595,15 @@ const LoopingCalculatorPage: React.FC = () => {
                         />
                         <RechartsTooltip
                           formatter={(value) => {
-                            const numericValue = typeof value === "number" ? value : Number(value ?? 0);
-                            return [`${numericValue.toFixed(2)}%`, "ROE"];
+                            const numericValue =
+                              typeof value === 'number' ? value : Number(value ?? 0);
+                            return [`${numericValue.toFixed(2)}%`, 'ROE'];
                           }}
                           labelFormatter={(label) => `Leverage: ${label}x`}
                           contentStyle={{
                             fontSize: 12,
-                            backgroundColor: "white",
-                            border: "1px solid #e5e7eb",
+                            backgroundColor: 'white',
+                            border: '1px solid #e5e7eb',
                           }}
                         />
                         <Area
@@ -641,9 +621,9 @@ const LoopingCalculatorPage: React.FC = () => {
                             strokeDasharray="5 5"
                             label={{
                               value: `Current: ${currentLeverageData.leverage}x`,
-                              position: "top",
+                              position: 'top',
                               fontSize: 10,
-                              fill: "#10b981",
+                              fill: '#10b981',
                             }}
                           />
                         )}
@@ -672,15 +652,13 @@ const LoopingCalculatorPage: React.FC = () => {
                           <span
                             className={`text-m font-semibold ${
                               results.riskMetrics.navDropToLLTV_Target < 0.1
-                                ? "text-red-600"
+                                ? 'text-red-600'
                                 : results.riskMetrics.navDropToLLTV_Target < 0.2
-                                  ? "text-yellow-600"
-                                  : "text-green-600"
+                                  ? 'text-yellow-600'
+                                  : 'text-green-600'
                             }`}
                           >
-                            {formatPercent(
-                              results.riskMetrics.navDropToLLTV_Target
-                            )}
+                            {formatPercent(results.riskMetrics.navDropToLLTV_Target)}
                           </span>
                         </div>
                         <div className="flex justify-between items-center">
@@ -691,16 +669,13 @@ const LoopingCalculatorPage: React.FC = () => {
                           <span
                             className={`text-m font-semibold ${
                               results.riskMetrics.navDropToBadDebt_Target < 0.1
-                                ? "text-red-600"
-                                : results.riskMetrics.navDropToBadDebt_Target <
-                                    0.2
-                                  ? "text-yellow-600"
-                                  : "text-green-600"
+                                ? 'text-red-600'
+                                : results.riskMetrics.navDropToBadDebt_Target < 0.2
+                                  ? 'text-yellow-600'
+                                  : 'text-green-600'
                             }`}
                           >
-                            {formatPercent(
-                              results.riskMetrics.navDropToBadDebt_Target
-                            )}
+                            {formatPercent(results.riskMetrics.navDropToBadDebt_Target)}
                           </span>
                         </div>
                       </div>
@@ -721,10 +696,10 @@ const LoopingCalculatorPage: React.FC = () => {
                           <span
                             className={`text-m font-semibold ${
                               results.riskMetrics.navDropToLLTV_Cap < 0.05
-                                ? "text-red-600"
+                                ? 'text-red-600'
                                 : results.riskMetrics.navDropToLLTV_Cap < 0.1
-                                  ? "text-yellow-600"
-                                  : "text-green-600"
+                                  ? 'text-yellow-600'
+                                  : 'text-green-600'
                             }`}
                           >
                             {formatPercent(results.riskMetrics.navDropToLLTV_Cap)}
@@ -738,15 +713,13 @@ const LoopingCalculatorPage: React.FC = () => {
                           <span
                             className={`text-m font-semibold ${
                               results.riskMetrics.navDropToBadDebt_Cap < 0.05
-                                ? "text-red-600"
+                                ? 'text-red-600'
                                 : results.riskMetrics.navDropToBadDebt_Cap < 0.1
-                                  ? "text-yellow-600"
-                                  : "text-green-600"
+                                  ? 'text-yellow-600'
+                                  : 'text-green-600'
                             }`}
                           >
-                            {formatPercent(
-                              results.riskMetrics.navDropToBadDebt_Cap
-                            )}
+                            {formatPercent(results.riskMetrics.navDropToBadDebt_Cap)}
                           </span>
                         </div>
                       </div>
@@ -770,9 +743,7 @@ const LoopingCalculatorPage: React.FC = () => {
                               <Tooltip content="Your deposited capital before any leverage." />
                             </td>
                             <td className="py-1.5 text-right font-medium">
-                              {formatCurrency(
-                                results.targetLeverage.initialPrincipal
-                              )}
+                              {formatCurrency(results.targetLeverage.initialPrincipal)}
                             </td>
                           </tr>
                           <tr>
@@ -781,10 +752,7 @@ const LoopingCalculatorPage: React.FC = () => {
                               <Tooltip content="Capital x (Entry Cost / Terms per Year), adjusted for present value. Deducted from principal." />
                             </td>
                             <td className="py-1.5 text-right font-medium text-red-600">
-                              -
-                              {formatCurrency(
-                                results.targetLeverage.insuranceCost
-                              )}
+                              -{formatCurrency(results.targetLeverage.insuranceCost)}
                             </td>
                           </tr>
                           <tr>
@@ -793,9 +761,7 @@ const LoopingCalculatorPage: React.FC = () => {
                               <Tooltip content="Collateral purchase from initial capital. Formula: Principal - Slippage Cost." />
                             </td>
                             <td className="py-1.5 text-right font-medium">
-                              {formatCurrency(
-                                results.targetLeverage.rwaPurchase
-                              )}
+                              {formatCurrency(results.targetLeverage.rwaPurchase)}
                             </td>
                           </tr>
                           <tr>
@@ -813,9 +779,7 @@ const LoopingCalculatorPage: React.FC = () => {
                               <Tooltip content="Collateral purchased with borrowed funds. Formula: Total Debt - Slippage on Debt." />
                             </td>
                             <td className="py-1.5 text-right font-medium">
-                              {formatCurrency(
-                                results.targetLeverage.additionalRwaPurchase
-                              )}
+                              {formatCurrency(results.targetLeverage.additionalRwaPurchase)}
                             </td>
                           </tr>
                           <tr className="bg-blue-50">
@@ -824,9 +788,7 @@ const LoopingCalculatorPage: React.FC = () => {
                               <Tooltip content="Sum of all Collateral (Initial + Additional). This is your total asset position that earns yield." />
                             </td>
                             <td className="py-1.5 text-right font-bold text-blue-600">
-                              {formatCurrency(
-                                results.targetLeverage.totalExposure
-                              )}
+                              {formatCurrency(results.targetLeverage.totalExposure)}
                             </td>
                           </tr>
                           <tr>
@@ -851,28 +813,19 @@ const LoopingCalculatorPage: React.FC = () => {
                       <table className="w-full text-xs">
                         <tbody className="divide-y divide-gray-100">
                           <tr>
-                            <td className="py-1.5 text-gray-500">
-                              Initial Principal
-                            </td>
+                            <td className="py-1.5 text-gray-500">Initial Principal</td>
                             <td className="py-1.5 text-right font-medium">
-                              {formatCurrency(
-                                results.maxLeverage.initialPrincipal
-                              )}
+                              {formatCurrency(results.maxLeverage.initialPrincipal)}
                             </td>
                           </tr>
                           <tr>
-                            <td className="py-1.5 text-gray-500">
-                              Slippage Cost
-                            </td>
+                            <td className="py-1.5 text-gray-500">Slippage Cost</td>
                             <td className="py-1.5 text-right font-medium text-red-600">
-                              -
-                              {formatCurrency(results.maxLeverage.insuranceCost)}
+                              -{formatCurrency(results.maxLeverage.insuranceCost)}
                             </td>
                           </tr>
                           <tr>
-                            <td className="py-1.5 text-gray-500">
-                              Collateral Purchase
-                            </td>
+                            <td className="py-1.5 text-gray-500">Collateral Purchase</td>
                             <td className="py-1.5 text-right font-medium">
                               {formatCurrency(results.maxLeverage.rwaPurchase)}
                             </td>
@@ -887,23 +840,15 @@ const LoopingCalculatorPage: React.FC = () => {
                             </td>
                           </tr>
                           <tr>
-                            <td className="py-1.5 text-gray-500">
-                              Additional Collateral
-                            </td>
+                            <td className="py-1.5 text-gray-500">Additional Collateral</td>
                             <td className="py-1.5 text-right font-medium">
-                              {formatCurrency(
-                                results.maxLeverage.additionalRwaPurchase
-                              )}
+                              {formatCurrency(results.maxLeverage.additionalRwaPurchase)}
                             </td>
                           </tr>
                           <tr className="bg-gray-50">
-                            <td className="py-1.5 font-medium">
-                              Total Exposure
-                            </td>
+                            <td className="py-1.5 font-medium">Total Exposure</td>
                             <td className="py-1.5 text-right font-bold text-gray-600">
-                              {formatCurrency(
-                                results.maxLeverage.totalExposure
-                              )}
+                              {formatCurrency(results.maxLeverage.totalExposure)}
                             </td>
                           </tr>
                           <tr>
@@ -919,14 +864,16 @@ const LoopingCalculatorPage: React.FC = () => {
                 </SimpleCard>
 
                 {/* Unwind Scenario */}
-                <SimpleCard title={`Unwind potential scenario (${formatPercent(inputs.navDrop)} NAV Drop)`}>
+                <SimpleCard
+                  title={`Unwind potential scenario (${formatPercent(inputs.navDrop)} NAV Drop)`}
+                >
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
                     <Metric
                       label="Current LTV"
                       value={formatPercent(results.unwind.currentLTV)}
                       subValue={
                         results.unwind.currentLTV > inputs.liquidationLTV
-                          ? "Above LLTV!"
+                          ? 'Above LLTV!'
                           : `LLTV: ${formatPercent(inputs.liquidationLTV)}`
                       }
                       negative={results.unwind.currentLTV > inputs.liquidationLTV}
@@ -934,30 +881,25 @@ const LoopingCalculatorPage: React.FC = () => {
                     />
                     <Metric
                       label="Exposure After Drop"
-                      value={formatCurrency(
-                        results.unwind.currentNotionalExposure
-                      )}
+                      value={formatCurrency(results.unwind.currentNotionalExposure)}
                       subValue={`was ${formatCurrency(results.notionalExposure)}`}
                       tooltip="Total Exposure x (1 - NAV Drop). The reduced value of your assets after the price drop."
                     />
                     <Metric
                       label="P&L"
                       value={formatCurrency(results.unwind.pnl)}
-                      subValue={formatPercent(
-                        results.unwind.annualizedReturn,
-                        1
-                      ) + " annualized"}
+                      subValue={formatPercent(results.unwind.annualizedReturn, 1) + ' annualized'}
                       positive={results.unwind.pnl > 0}
                       negative={results.unwind.pnl < 0}
                       tooltip="Profit/Loss: Remaining Capital - Initial Capital. What you'd have left (or lost) after unwinding."
                     />
                     <Metric
                       label="Bad Debt?"
-                      value={results.unwind.noBadDebt ? "No" : "Yes"}
+                      value={results.unwind.noBadDebt ? 'No' : 'Yes'}
                       subValue={
                         results.unwind.noBadDebt
-                          ? "Collateral covers debt"
-                          : "Collateral insufficient"
+                          ? 'Collateral covers debt'
+                          : 'Collateral insufficient'
                       }
                       positive={results.unwind.noBadDebt}
                       negative={!results.unwind.noBadDebt}
@@ -1002,9 +944,7 @@ const LoopingCalculatorPage: React.FC = () => {
                         </p>
                         <p
                           className={`font-medium ${
-                            results.unwind.remainingCapital >= 0
-                              ? "text-green-600"
-                              : "text-red-600"
+                            results.unwind.remainingCapital >= 0 ? 'text-green-600' : 'text-red-600'
                           }`}
                         >
                           {formatCurrency(results.unwind.remainingCapital)}
