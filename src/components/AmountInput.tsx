@@ -27,8 +27,6 @@ const AmountInput: React.FC<AmountInputProps> = ({
   onChange,
   maxValue,
   symbol,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  decimals = 18,
   displayDecimals = 2,
   className = '',
   placeholder = '0',
@@ -39,9 +37,9 @@ const AmountInput: React.FC<AmountInputProps> = ({
   const [cursorPosition, setCursorPosition] = useState<number | null>(null);
 
   // Sync internal value with external value changes (legitimate sync pattern)
-  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!isFocused) {
+      // oxlint-disable-next-line react/set-state-in-effect -- Sync the controlled value into local input state.
       setInternalValue(value);
     }
   }, [value, isFocused]);
@@ -53,7 +51,6 @@ const AmountInput: React.FC<AmountInputProps> = ({
       setCursorPosition(null);
     }
   }, [cursorPosition]);
-  /* eslint-enable react-hooks/set-state-in-effect */
 
   const formatDisplayValue = (val: string): string => {
     if (!val || val === '') return '0';

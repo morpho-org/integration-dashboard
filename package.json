@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "oxlint --deny-warnings",
+    "typecheck": "next typegen && tsc --noEmit",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "organize-imports": "organize-imports-cli tsconfig.json",
@@ -47,8 +48,6 @@
   "devDependencies": {
     "@morpho-org/lint-config": "1.0.2",
     "autoprefixer": "^10.4.20",
-    "eslint": "^9.39.2",
-    "eslint-config-next": "^16.4.3",
     "organize-imports-cli": "^0.10.0",
     "oxfmt": "0.79.0",
     "oxlint": "1.94.0",

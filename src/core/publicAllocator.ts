@@ -1,7 +1,13 @@
 import type { ReallocationData } from '@morpho-org/morpho-sdk/entities';
 
 import '@morpho-org/blue-sdk-viem/lib/augment';
-import { getChainAddresses, Market, MarketId, MarketParams, MathLib } from '@morpho-org/blue-sdk';
+import {
+  getChainAddresses,
+  Market,
+  type MarketId,
+  type MarketParams,
+  MathLib,
+} from '@morpho-org/blue-sdk';
 import { LiquidityLoader } from '@morpho-org/liquidity-sdk-viem';
 import { computeReallocations, type VaultReallocation } from '@morpho-org/morpho-sdk';
 import {

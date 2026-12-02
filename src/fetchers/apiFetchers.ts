@@ -1,14 +1,14 @@
-import { PublicClient } from 'viem';
+import { type PublicClient } from 'viem';
 
 import { BLOCKING_FLOW_CAPS_API, BLUE_API, TARGET_API } from '../config/constants';
 import {
-  Asset,
-  BlockingFlowCaps,
-  MarketWithWarning,
-  MarketWithWarningAPIData,
-  MetaMorphoAPIData,
-  MetaMorphoVaultData,
-  Strategy,
+  type Asset,
+  type BlockingFlowCaps,
+  type MarketWithWarning,
+  type MarketWithWarningAPIData,
+  type MetaMorphoAPIData,
+  type MetaMorphoVaultData,
+  type Strategy,
 } from '../utils/types';
 import { formatMarketLink, formatMarketWithWarning, getMarketName } from '../utils/utils';
 import { getQueuesAndChecks } from './chainFetcher';
@@ -247,7 +247,7 @@ export const fetchVaultData = async (
       name: market.name,
       url: formatMarketLink(market.id, networkId),
     },
-    flowCaps: flowCapsAndSafeResults.flowCaps[market.id],
+    flowCaps: flowCapsAndSafeResults.flowCaps[market.id]!,
     supplyAssets: market.supplyAssets,
     supplyCap: market.supplyCap,
     idle: market.idle,
@@ -290,10 +290,10 @@ export const fetchVaultData = async (
     factoryAddress: vault.factory.address,
     timelock: vault.state.timelock,
     owner: vault.state.owner,
-    ownerSafeDetails: flowCapsAndSafeResults.safeResults[vault.state.owner],
+    ownerSafeDetails: flowCapsAndSafeResults.safeResults[vault.state.owner] ?? { isSafe: false },
     curator: vault.state.curator,
     curatorSafeDetails: vault.state.curator
-      ? flowCapsAndSafeResults.safeResults[vault.state.curator]
+      ? (flowCapsAndSafeResults.safeResults[vault.state.curator] ?? { isSafe: false })
       : { isSafe: false },
     withdrawQueue,
     supplyQueue,

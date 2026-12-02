@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import NavBar from '../../src/components/NavBar';
-import { SupportedNetwork } from '../../src/types/networks';
+import { type SupportedNetwork } from '../../src/types/networks';
 import LoopingCalculatorPage from '../../src/views/loopingCalculatorPage';
 
 export default function LoopingCalculatorClient() {

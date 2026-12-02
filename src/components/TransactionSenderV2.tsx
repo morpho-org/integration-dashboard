@@ -1,10 +1,10 @@
-import { getChainAddresses, MarketId, MarketParams } from '@morpho-org/blue-sdk';
+import { getChainAddresses, type MarketId, MarketParams } from '@morpho-org/blue-sdk';
 import { LiquidityLoader } from '@morpho-org/liquidity-sdk-viem';
 import { useState } from 'react';
-import { Address, parseEther } from 'viem';
+import { type Address, parseEther } from 'viem';
 import { useAccount, useSendTransaction, useWaitForTransactionReceipt } from 'wagmi';
 
-import { WithdrawalDetails } from '../core/publicAllocator';
+import { type WithdrawalDetails } from '../core/publicAllocator';
 import { encodePublicAllocatorReallocationBundle } from '../core/publicAllocatorTx';
 import { initializeClient } from '../utils/client';
 

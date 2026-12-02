@@ -1,6 +1,6 @@
-import { MarketId, MarketParams } from '@morpho-org/blue-sdk';
+import { type MarketId, type MarketParams } from '@morpho-org/blue-sdk';
 import { BundlerAction, type Action } from '@morpho-org/morpho-sdk/bundler';
-import { Address } from 'viem';
+import { type Address } from 'viem';
 
 const WITHDRAWAL_SAFETY_NUMERATOR = 999n;
 const WITHDRAWAL_SAFETY_DENOMINATOR = 1000n;

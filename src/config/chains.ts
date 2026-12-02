@@ -1,4 +1,4 @@
-import { Chain } from 'viem';
+import { type Chain } from 'viem';
 import { arbitrum, base, mainnet, optimism, polygon, unichain } from 'viem/chains';
 
 /**

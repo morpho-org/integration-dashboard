@@ -8,14 +8,14 @@ import {
 } from '../config/chains';
 import { pow10 } from './maths';
 import {
-  Apys,
-  Asset,
-  MarketParams,
-  MarketWithWarning,
-  MarketWithWarningAPIData,
-  Range,
-  VaultReallocationData,
-  Withdrawal,
+  type Apys,
+  type Asset,
+  type MarketParams,
+  type MarketWithWarning,
+  type MarketWithWarningAPIData,
+  type Range,
+  type VaultReallocationData,
+  type Withdrawal,
 } from './types';
 
 // Re-export for backward compatibility
@@ -143,7 +143,7 @@ export const formatMarketWithWarning = (
 };
 
 export const extractIdFromUrl = (url: string) => {
-  return url.split('id=')[1].split('&')[0];
+  return url.split('id=')[1]!.split('&')[0];
 };
 
 export const handleLinkClick = (event: React.MouseEvent) => {

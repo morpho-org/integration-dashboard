@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import NavBar from '../../src/components/NavBar';
-import { SupportedNetwork } from '../../src/types/networks';
+import { type SupportedNetwork } from '../../src/types/networks';
 import ManualReallocationPage from '../../src/views/manualReallocationPage';
 
 export default function ManualReallocationClient() {

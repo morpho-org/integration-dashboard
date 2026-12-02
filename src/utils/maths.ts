@@ -18,7 +18,12 @@ import {
   WEXP_UPPER_VALUE,
   YEAR,
 } from '../config/constants';
-import { InteractionData, MarketChainData, MarketState, Strategy } from './types';
+import {
+  type InteractionData,
+  type MarketChainData,
+  type MarketState,
+  type Strategy,
+} from './types';
 
 export const pow10 = (exponant: bigint | number) => 10n ** BigInt(exponant);
 

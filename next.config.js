@@ -1,4 +1,5 @@
 /** @type {import('next').NextConfig} */
+// oxlint-disable-next-line typescript/no-require-imports -- Next config is intentionally CommonJS.
 const path = require('path');
 
 const nextConfig = {

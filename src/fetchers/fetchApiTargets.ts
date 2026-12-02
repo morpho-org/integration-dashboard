@@ -1,8 +1,8 @@
-import { Address, _try } from '@morpho-org/blue-sdk';
+import { type Address, _try } from '@morpho-org/blue-sdk';
 import { fromEntries } from '@morpho-org/morpho-ts';
 
 import { BLUE_API } from '../config/constants';
-import { ApiTargetsResponse } from '../utils/types';
+import { type ApiTargetsResponse } from '../utils/types';
 
 const MARKET_TARGETS_QUERY = `
 query GetMarketTargets($chainId: Int!) {

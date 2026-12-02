@@ -13,11 +13,11 @@ const verificationScript = await readFile(
   'utf8',
 );
 
-test('canonical IRM target utilization remains 90%', () => {
+void test('canonical IRM target utilization remains 90%', () => {
   assert.match(constants, /TARGET_UTILIZATION = 900000000000000000n;/);
 });
 
-test('morpho-sdk is pinned to a release whose defaults are 90%', () => {
+void test('morpho-sdk is pinned to a release whose defaults are 90%', () => {
   const version = packageJson.dependencies['@morpho-org/morpho-sdk'];
   assert.ok(version, 'expected an explicit @morpho-org/morpho-sdk dependency');
 
@@ -31,7 +31,7 @@ test('morpho-sdk is pinned to a release whose defaults are 90%', () => {
   );
 });
 
-test('public allocator targets come from the SDK, not a local constant', () => {
+void test('public allocator targets come from the SDK, not a local constant', () => {
   assert.match(publicAllocator, /from (['"])@morpho-org\/morpho-sdk\/constants\1;/);
   assert.match(
     publicAllocator,
@@ -47,7 +47,7 @@ test('public allocator targets come from the SDK, not a local constant', () => {
   );
 });
 
-test('every reallocation call pins both the supply target and the withdrawal ceiling', () => {
+void test('every reallocation call pins both the supply target and the withdrawal ceiling', () => {
   const supplyOverrides = publicAllocator.match(
     /defaultSupplyTargetUtilization: DEFAULT_SUPPLY_TARGET_UTILIZATION,/g,
   );
@@ -63,7 +63,7 @@ test('every reallocation call pins both the supply target and the withdrawal cei
   );
 });
 
-test('rate verification uses the SDK supply target', () => {
+void test('rate verification uses the SDK supply target', () => {
   assert.match(
     verificationScript,
     /import\s*\{\s*DEFAULT_SUPPLY_TARGET_UTILIZATION\s*\}\s*from\s*(['"])@morpho-org\/morpho-sdk\/constants\1;/,

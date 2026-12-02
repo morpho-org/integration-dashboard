@@ -1,18 +1,18 @@
-import { AccrualPosition, Market, MarketId } from '@morpho-org/blue-sdk';
+import { AccrualPosition, Market, type MarketId } from '@morpho-org/blue-sdk';
 import { metaMorphoAbi, publicAllocatorAbi } from '@morpho-org/blue-sdk-viem';
 import '@morpho-org/blue-sdk-viem/lib/augment';
-import { Abi, PublicClient, zeroAddress } from 'viem';
+import { type Abi, type PublicClient, zeroAddress } from 'viem';
 
 import safeAbi from '../abis/safeAbi.json';
 import { publicAllocatorAddress } from '../config/constants';
 import { getReallocationData } from '../utils/maths';
 import {
-  Asset,
-  FlowCaps,
-  MarketChainData,
-  MarketData,
-  MarketParams,
-  Strategy,
+  type Asset,
+  type FlowCaps,
+  type MarketChainData,
+  type MarketData,
+  type MarketParams,
+  type Strategy,
 } from '../utils/types';
 import { getMarketName } from '../utils/utils';
 import { fetchAssetData } from './apiFetchers';
@@ -131,7 +131,7 @@ export const getFlowCaps = async (
 
     // Process results
     batch.forEach((marketId, index) => {
-      const result = results[index];
+      const result = results[index]!;
       if (result.status === 'success') {
         flowCaps[marketId] = {
           maxIn: (result.result as [bigint, bigint])[0],
@@ -221,7 +221,7 @@ export const getQueuesAndChecks = async (
   const flowCapsResults = results.slice(Number(withdrawQueueLength) + Number(supplyQueueLength));
 
   enabledMarkets.forEach((market, index) => {
-    const result = flowCapsResults[index];
+    const result = flowCapsResults[index]!;
     if (result.status === 'success') {
       flowCaps[market.id] = {
         maxIn: (result.result as [bigint, bigint])[0],

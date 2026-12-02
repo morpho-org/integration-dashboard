@@ -6,7 +6,7 @@ import { formatUnits } from 'viem';
 import { fetchAssetPriceDL } from '../fetchers/fetchDLPrice';
 import { formatUsdAmount } from '../utils/utils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { ChartConfig, ChartContainer } from './ui/chart';
+import { type ChartConfig, ChartContainer } from './ui/chart';
 
 interface AssetInfo {
   address: string;
@@ -70,7 +70,7 @@ const MarketMetricsChart: React.FC<MarketMetricsChartProps> = ({
       }
     }
 
-    fetchPrice();
+    void fetchPrice();
   }, [marketAsset]);
 
   if (loading || isLoadingPrice) {
@@ -125,11 +125,11 @@ const MarketMetricsChart: React.FC<MarketMetricsChartProps> = ({
         standardData.push({
           percentage: i,
           percentageLabel: `${i}%`,
-          apy: simulationSeries.apySeries[closestIndex],
-          utilization: simulationSeries.utilizationSeries[closestIndex],
-          borrowAmount: simulationSeries.borrowAmounts[closestIndex],
+          apy: simulationSeries.apySeries[closestIndex]!,
+          utilization: simulationSeries.utilizationSeries[closestIndex]!,
+          borrowAmount: simulationSeries.borrowAmounts[closestIndex]!,
           borrowAmountFormatted: getFormattedBorrowAmount(
-            simulationSeries.borrowAmounts[closestIndex],
+            simulationSeries.borrowAmounts[closestIndex]!,
           ),
           usdValue: formatUsdAmount((i / 100) * totalLiquidityUsd, 0),
           showDot: i % 10 === 0, // Only show dots at 10% intervals
@@ -141,30 +141,30 @@ const MarketMetricsChart: React.FC<MarketMetricsChartProps> = ({
         const upperIndex = lowerIndex + 1;
 
         if (lowerIndex >= 0 && upperIndex < simulationSeries.percentages.length) {
-          const lowerPerc = simulationSeries.percentages[lowerIndex];
-          const upperPerc = simulationSeries.percentages[upperIndex];
+          const lowerPerc = simulationSeries.percentages[lowerIndex]!;
+          const upperPerc = simulationSeries.percentages[upperIndex]!;
           const ratio = (i - lowerPerc) / (upperPerc - lowerPerc);
 
           const interpolatedApy =
-            simulationSeries.apySeries[lowerIndex] +
-            (simulationSeries.apySeries[upperIndex] - simulationSeries.apySeries[lowerIndex]) *
+            simulationSeries.apySeries[lowerIndex]! +
+            (simulationSeries.apySeries[upperIndex]! - simulationSeries.apySeries[lowerIndex]!) *
               ratio;
           const interpolatedUtilization =
-            simulationSeries.utilizationSeries[lowerIndex] +
-            (simulationSeries.utilizationSeries[upperIndex] -
-              simulationSeries.utilizationSeries[lowerIndex]) *
+            simulationSeries.utilizationSeries[lowerIndex]! +
+            (simulationSeries.utilizationSeries[upperIndex]! -
+              simulationSeries.utilizationSeries[lowerIndex]!) *
               ratio;
 
           // Calculate interpolated borrow amount
           const lowerAmount = Number(
             formatUnits(
-              simulationSeries.borrowAmounts[lowerIndex],
+              simulationSeries.borrowAmounts[lowerIndex]!,
               Number(marketAsset?.loanAsset.decimals ?? 18),
             ),
           );
           const upperAmount = Number(
             formatUnits(
-              simulationSeries.borrowAmounts[upperIndex],
+              simulationSeries.borrowAmounts[upperIndex]!,
               Number(marketAsset?.loanAsset.decimals ?? 18),
             ),
           );
@@ -192,11 +192,11 @@ const MarketMetricsChart: React.FC<MarketMetricsChartProps> = ({
           standardData.push({
             percentage: i,
             percentageLabel: `${i}%`,
-            apy: simulationSeries.apySeries[edgeIndex],
-            utilization: simulationSeries.utilizationSeries[edgeIndex],
-            borrowAmount: simulationSeries.borrowAmounts[edgeIndex],
+            apy: simulationSeries.apySeries[edgeIndex]!,
+            utilization: simulationSeries.utilizationSeries[edgeIndex]!,
+            borrowAmount: simulationSeries.borrowAmounts[edgeIndex]!,
             borrowAmountFormatted: getFormattedBorrowAmount(
-              simulationSeries.borrowAmounts[edgeIndex],
+              simulationSeries.borrowAmounts[edgeIndex]!,
             ),
             usdValue: formatUsdAmount((i / 100) * totalLiquidityUsd, 0),
             showDot: i % 10 === 0,
@@ -265,7 +265,7 @@ const MarketMetricsChart: React.FC<MarketMetricsChartProps> = ({
     payload?: Array<{ payload: (typeof chartData)[number] }>;
   }) => {
     if (active && payload && payload.length) {
-      const data = payload[0].payload;
+      const data = payload[0]!.payload;
       return (
         <div className="bg-background border border-border rounded-lg p-2 shadow-lg">
           <p className="font-medium text-xs mb-1">{data.percentageLabel} of Available Liquidity</p>
@@ -348,6 +348,7 @@ const MarketMetricsChart: React.FC<MarketMetricsChartProps> = ({
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+            {/* oxlint-disable react/static-components -- Recharts accepts local renderers. */}
             <XAxis
               dataKey="percentage"
               tickLine={false}
@@ -414,7 +415,7 @@ const MarketMetricsChart: React.FC<MarketMetricsChartProps> = ({
             <div className="text-center">
               <div className="text-muted-foreground mb-1">Current Utilization</div>
               <div className="font-semibold">
-                {simulationSeries.utilizationSeries[0].toFixed(2)}%
+                {simulationSeries.utilizationSeries[0]!.toFixed(2)}%
               </div>
             </div>
           </div>

@@ -16,7 +16,7 @@ import {
   generateROEChartData,
   validateInputs,
 } from '../core/loopingCalculator';
-import { LoopingCalculatorInputs, DEFAULT_INPUTS } from '../types/loopingCalculator';
+import { type LoopingCalculatorInputs, DEFAULT_INPUTS } from '../types/loopingCalculator';
 
 // Custom Tooltip component with 0.3s delay
 const Tooltip = ({ content }: { content: string }) => {
@@ -335,7 +335,7 @@ const LoopingCalculatorPage: React.FC = () => {
       ? Number((value * 100).toFixed(2)) // e.g., 0.05 -> 5
       : value;
 
-    setUrlState({ [field]: urlValue });
+    void setUrlState({ [field]: urlValue });
   };
 
   // Validation error

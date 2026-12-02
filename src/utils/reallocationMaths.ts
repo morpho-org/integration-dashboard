@@ -10,11 +10,11 @@ import {
   min,
 } from './maths';
 import {
-  MarketReallocationData,
-  MetaMorphoVault,
-  Reallocation,
-  ReallocationLogData,
-  Withdrawal,
+  type MarketReallocationData,
+  type MetaMorphoVault,
+  type Reallocation,
+  type ReallocationLogData,
+  type Withdrawal,
 } from './types';
 import { formatMarketLink, getMarketName, sortWithdrawals } from './utils';
 
@@ -29,7 +29,7 @@ export const getMarketReallocationData = (
   const enabledMarketIds = Object.keys(vault.positions);
 
   for (const enabledMarketId of enabledMarketIds) {
-    const position = vault.positions[enabledMarketId];
+    const position = vault.positions[enabledMarketId]!;
     const marketData = position.marketData;
 
     if (
@@ -47,8 +47,8 @@ export const getMarketReallocationData = (
       : min(
           marketData.reallocationData.toSupply,
           max(
-            vault.positions[enabledMarketId].supplyCap -
-              vault.positions[enabledMarketId].supplyAssets,
+            vault.positions[enabledMarketId]!.supplyCap -
+              vault.positions[enabledMarketId]!.supplyAssets,
             0n,
           ),
         );
@@ -70,8 +70,8 @@ export const getMarketReallocationData = (
         };
 
     const flowCap = supplyReallocation
-      ? vault.flowCaps[enabledMarketId].maxOut
-      : vault.flowCaps[enabledMarketId].maxIn;
+      ? vault.flowCaps[enabledMarketId]!.maxOut
+      : vault.flowCaps[enabledMarketId]!.maxIn;
     const maxReallocationAmount = min(availableAmount, flowCap);
 
     const threshold = getPercentsOf(toReallocate, 10);
@@ -101,7 +101,8 @@ export const getMarketReallocationData = (
       maxReallocationAmount,
       supplyAssets: position.supplyAssets,
       amountToReachCap: max(
-        vault.positions[enabledMarketId].supplyCap - vault.positions[enabledMarketId].supplyAssets,
+        vault.positions[enabledMarketId]!.supplyCap -
+          vault.positions[enabledMarketId]!.supplyAssets,
         0n,
       ),
       amountToReachTarget,
@@ -119,14 +120,14 @@ export const seekForSupplyReallocation = (
   vault: MetaMorphoVault,
   filterIdleMarkets: boolean,
 ): Reallocation | undefined => {
-  const marketToSupplyInto = vault.positions[marketToSupplyIntoId].marketData;
+  const marketToSupplyInto = vault.positions[marketToSupplyIntoId]!.marketData;
 
   const toSupply = computeToSupplyReallocate(vault, marketToSupplyInto.id, maxUint256).toSupply;
 
   const enabledMarketIds = Object.keys(vault.positions).filter(
     (marketId) =>
       !filterIdleMarkets ||
-      vault.positions[marketId].marketData.collateralAsset.address !==
+      vault.positions[marketId]!.marketData.collateralAsset.address !==
         '0x0000000000000000000000000000000000000000',
   );
 
@@ -151,7 +152,7 @@ export const seekForSupplyReallocation = (
   for (const id of enabledMarketIds) {
     if (id === marketToSupplyInto.id) continue;
 
-    const marketData = vault.positions[id].marketData;
+    const marketData = vault.positions[id]!.marketData;
     const reallocationData = marketData.reallocationData;
     const marketState = marketData.marketState;
     const previousUtilization = computeUtilization(
@@ -172,7 +173,7 @@ export const seekForSupplyReallocation = (
           marketState.totalBorrowAssets,
           marketState.totalSupplyAssets - toWithdraw,
         );
-        const withdrawMax = vault.positions[id].supplyAssets === toWithdraw;
+        const withdrawMax = vault.positions[id]!.supplyAssets === toWithdraw;
         withdrawals.push({
           marketParams: marketData.marketParams,
           amount: toWithdraw,
@@ -204,7 +205,7 @@ export const seekForSupplyReallocation = (
   }
 
   if (withdrawals.length !== 0) {
-    const supplyMarketData = vault.positions[marketToSupplyInto.id].marketData;
+    const supplyMarketData = vault.positions[marketToSupplyInto.id]!.marketData;
     const supplyMarketPreviousUtilization = computeUtilization(
       supplyMarketData.marketState.totalBorrowAssets,
       supplyMarketData.marketState.totalSupplyAssets,
@@ -258,7 +259,7 @@ export const seekForWithdrawReallocation = (
   vault: MetaMorphoVault,
   filterIdleMarkets: boolean,
 ): Reallocation | undefined => {
-  const marketToWithdrawFrom = vault.positions[marketToWithdrawFromId].marketData;
+  const marketToWithdrawFrom = vault.positions[marketToWithdrawFromId]!.marketData;
 
   const toWithdraw = computeToWithdrawReallocate(
     vault,
@@ -270,7 +271,7 @@ export const seekForWithdrawReallocation = (
   const enabledMarketIds = Object.keys(vault.positions).filter(
     (marketId) =>
       !filterIdleMarkets ||
-      vault.positions[marketId].marketData.collateralAsset.address !==
+      vault.positions[marketId]!.marketData.collateralAsset.address !==
         '0x0000000000000000000000000000000000000000',
   );
 
@@ -280,8 +281,8 @@ export const seekForWithdrawReallocation = (
   );
 
   for (let i = 0; i < enabledMarketIds.length; i++) {
-    if (amountsToSupply[i] > supplyMarket.amount)
-      supplyMarket = { id: enabledMarketIds[i], amount: amountsToSupply[i] };
+    if (amountsToSupply[i]! > supplyMarket.amount)
+      supplyMarket = { id: enabledMarketIds[i]!, amount: amountsToSupply[i]! };
   }
 
   const toReallocate = min(supplyMarket.amount, toWithdraw);
@@ -291,7 +292,7 @@ export const seekForWithdrawReallocation = (
     +formatUnits(toReallocate, Number(vault.underlyingAsset.decimals)) *
     vault.underlyingAsset.priceUsd;
 
-  const supplyMarketData = vault.positions[supplyMarket.id].marketData;
+  const supplyMarketData = vault.positions[supplyMarket.id]!.marketData;
 
   const withdrawal: Withdrawal[] = [
     {
@@ -299,7 +300,7 @@ export const seekForWithdrawReallocation = (
       amount: toReallocate,
     },
   ];
-  const withdrawMax = vault.positions[marketToWithdrawFrom.id].supplyAssets === toWithdraw;
+  const withdrawMax = vault.positions[marketToWithdrawFrom.id]!.supplyAssets === toWithdraw;
   const previousWithdrawMarketUtilization = computeUtilization(
     marketToWithdrawFrom.marketState.totalBorrowAssets,
     marketToWithdrawFrom.marketState.totalSupplyAssets,
@@ -371,10 +372,10 @@ export const seekForWithdrawReallocation = (
     amountReallocated: toReallocate,
     newState: {
       apys: {
-        supplyApy: withdrawReallocationsLogData[0].newSupplyAPY,
-        borrowApy: withdrawReallocationsLogData[0].newBorrowAPY,
+        supplyApy: withdrawReallocationsLogData[0]!.newSupplyAPY,
+        borrowApy: withdrawReallocationsLogData[0]!.newBorrowAPY,
       },
-      utilization: withdrawReallocationsLogData[0].newUtilization,
+      utilization: withdrawReallocationsLogData[0]!.newUtilization,
     },
     totalUsd,
   };
@@ -385,19 +386,19 @@ const computeToSupplyReallocate = (
   enabledMarketId: string,
   remainingToSupply: bigint,
 ) => {
-  const position = vault.positions[enabledMarketId];
+  const position = vault.positions[enabledMarketId]!;
 
   if (!position.marketData.reallocationData) return { toSupply: 0n, remainingToSupply };
 
   let toSupply = min(
     position.marketData.reallocationData.toSupply,
     max(
-      vault.positions[enabledMarketId].supplyCap - vault.positions[enabledMarketId].supplyAssets,
+      vault.positions[enabledMarketId]!.supplyCap - vault.positions[enabledMarketId]!.supplyAssets,
       0n,
     ),
   );
   toSupply = min(toSupply, remainingToSupply);
-  toSupply = min(toSupply, vault.flowCaps[enabledMarketId].maxIn);
+  toSupply = min(toSupply, vault.flowCaps[enabledMarketId]!.maxIn);
 
   if (toSupply > 0n) {
     const usdValue =
@@ -414,13 +415,13 @@ const computeToWithdrawReallocate = (
   enabledMarketId: string,
   remainingToWithdraw: bigint,
 ) => {
-  const position = vault.positions[enabledMarketId];
+  const position = vault.positions[enabledMarketId]!;
 
   if (!position.marketData.reallocationData) return { toWithdraw: 0n, remainingToWithdraw };
 
   let toWithdraw = min(position.marketData.reallocationData.toWithdraw, position.supplyAssets);
   toWithdraw = min(toWithdraw, remainingToWithdraw);
-  toWithdraw = min(toWithdraw, vault.flowCaps[enabledMarketId].maxOut);
+  toWithdraw = min(toWithdraw, vault.flowCaps[enabledMarketId]!.maxOut);
 
   if (toWithdraw > 0n) {
     const usdValue =

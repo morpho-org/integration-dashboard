@@ -14,7 +14,7 @@
  * Body: JSON-RPC request (single or batched)
  */
 
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 
 /**
  * Mapping of chain IDs to their RPC environment variable keys.

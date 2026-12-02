@@ -1,11 +1,11 @@
 import {
-  LoopingCalculatorInputs,
-  LoopingCalculatorResults,
-  ExposureBreakdown,
-  NetReturnBreakdown,
-  UnwindScenarioResults,
-  RiskMetrics,
-  ROEChartDataPoint,
+  type LoopingCalculatorInputs,
+  type LoopingCalculatorResults,
+  type ExposureBreakdown,
+  type NetReturnBreakdown,
+  type UnwindScenarioResults,
+  type RiskMetrics,
+  type ROEChartDataPoint,
 } from '../types/loopingCalculator';
 
 /**

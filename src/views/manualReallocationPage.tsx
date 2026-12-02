@@ -1,4 +1,4 @@
-import { ChainId, MarketId, MarketParams } from '@morpho-org/blue-sdk';
+import { type ChainId, type MarketId, MarketParams } from '@morpho-org/blue-sdk';
 import React, { useEffect, useRef, useState } from 'react';
 import { formatUnits, parseUnits } from 'viem';
 import { useChainId, useSwitchChain } from 'wagmi';
@@ -10,12 +10,12 @@ import TransactionSimulatorV2 from '../components/TransactionSimulatorV2';
 import {
   fetchMarketSimulationBorrow,
   fetchMarketSimulationSeries,
-  ReallocationResult,
-  WithdrawalDetails,
+  type ReallocationResult,
+  type WithdrawalDetails,
 } from '../core/publicAllocator'; // Update with correct path
 import { fetchMarketAssets } from '../fetchers/apiFetchers'; // Import the fetchMarketAssets function
 import { fetchMarketParams } from '../fetchers/marketIdFetcher'; // Import fetchMarketParams
-import { SupportedNetwork } from '../types/networks';
+import { type SupportedNetwork } from '../types/networks';
 import {
   formatMarketLink,
   formatUsdAmount,
@@ -173,6 +173,7 @@ const ManualReallocationPage: React.FC<ManualReallocationPageProps> = ({ network
     }
 
     // Clear all network-dependent data immediately
+    // oxlint-disable-next-line react/set-state-in-effect -- Reset stale network state on input changes.
     setResult(undefined);
     setError(null);
     setMarketAsset(null);
@@ -261,7 +262,7 @@ const ManualReallocationPage: React.FC<ManualReallocationPageProps> = ({ network
 
     // Add small delay to ensure network APIs are ready
     const fetchTimer = setTimeout(() => {
-      fetchSequentialData();
+      void fetchSequentialData();
     }, 200);
 
     return () => {
@@ -291,6 +292,7 @@ const ManualReallocationPage: React.FC<ManualReallocationPageProps> = ({ network
         },
         {} as { [key: string]: string },
       );
+      // oxlint-disable-next-line react/set-state-in-effect -- Sync fetched data into the form.
       setModifiedAmounts(initialModifiedAmounts);
     }
   }, [result]);
@@ -346,6 +348,7 @@ const ManualReallocationPage: React.FC<ManualReallocationPageProps> = ({ network
   // Auto-validate default market ID on first load
   useEffect(() => {
     if (inputs.marketId && !marketIdTouched) {
+      // oxlint-disable-next-line react/set-state-in-effect -- Mark the initial input as visited.
       setMarketIdTouched(true);
     }
   }, [inputs.marketId, marketIdTouched]);
@@ -1444,6 +1447,7 @@ const ManualReallocationPage: React.FC<ManualReallocationPageProps> = ({ network
                             withdrawalsPerVault={Object.entries(modifiedAmounts).reduce(
                               (acc, [key, amount]) => {
                                 const [vaultAddress, marketId] = key.split('-');
+                                if (!vaultAddress || !marketId) return acc;
                                 if (!acc[vaultAddress]) acc[vaultAddress] = [];
                                 if (amount && Number(amount) > 0) {
                                   acc[vaultAddress].push({
@@ -1464,6 +1468,7 @@ const ManualReallocationPage: React.FC<ManualReallocationPageProps> = ({ network
                             withdrawalsPerVault={Object.entries(modifiedAmounts).reduce(
                               (acc, [key, amount]) => {
                                 const [vaultAddress, marketId] = key.split('-');
+                                if (!vaultAddress || !marketId) return acc;
                                 if (!acc[vaultAddress]) acc[vaultAddress] = [];
                                 if (amount && Number(amount) > 0) {
                                   acc[vaultAddress].push({

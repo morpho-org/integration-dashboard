@@ -29,7 +29,6 @@ const TARGET_UTILIZATION = 900_000_000_000_000_000n; // 0.9 WAD = 90%
 const mulDivDown = (x: bigint, y: bigint, d: bigint): bigint => (x * y) / d;
 const mulDivUp = (x: bigint, y: bigint, d: bigint): bigint => (x * y + (d - 1n)) / d;
 const wDivDown = (x: bigint, y: bigint): bigint => mulDivDown(x, WAD, y);
-const wMulDown = (x: bigint, y: bigint): bigint => mulDivDown(x, y, WAD);
 
 const wTaylorCompounded = (x: bigint, n: bigint): bigint => {
   const firstTerm = x * n;
@@ -104,7 +103,21 @@ query MarketByUniqueKeyReallocatable($uniqueKey: String!, $chainId: Int!) {
 }
 `;
 
-async function fetchMarketFromAPI(marketId: string) {
+interface ApiMarketData {
+  state: {
+    liquidityAssets: string;
+    supplyAssets: string;
+    borrowAssets: string;
+  };
+  reallocatableLiquidityAssets: string;
+  loanAsset: { priceUsd: number };
+  publicAllocatorSharedLiquidity?: Array<{
+    assets: string;
+    vault: { name?: string; address: string };
+  }>;
+}
+
+async function fetchMarketFromAPI(marketId: string): Promise<ApiMarketData | undefined> {
   const res = await fetch(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -113,7 +126,7 @@ async function fetchMarketFromAPI(marketId: string) {
       variables: { uniqueKey: marketId, chainId: 1 },
     }),
   });
-  const json = (await res.json()) as { data?: { marketByUniqueKey?: any } };
+  const json = (await res.json()) as { data?: { marketByUniqueKey?: ApiMarketData } };
   return json?.data?.marketByUniqueKey;
 }
 
@@ -140,6 +153,7 @@ async function main() {
     transport: http(rpcUrl),
   });
 
+  // oxlint-disable-next-line typescript/no-explicit-any -- SDK client typing requires its augmented runtime type.
   const market = await Market.fetch(MARKET_ID, client as any);
 
   const rateAtTarget = market.rateAtTarget ?? 0n;
@@ -187,9 +201,10 @@ async function main() {
     `  PA % of total:           ${((Number(reallocatableLiquidity) / Number(totalAvailableLiquidity)) * 100).toFixed(1)}%`,
   );
 
-  if (apiData.publicAllocatorSharedLiquidity?.length > 0) {
+  const allocatorSources = apiData.publicAllocatorSharedLiquidity ?? [];
+  if (allocatorSources.length > 0) {
     console.log('\n  PA sources:');
-    for (const item of apiData.publicAllocatorSharedLiquidity) {
+    for (const item of allocatorSources) {
       const vaultName = item.vault.name || item.vault.address.slice(0, 10);
       const assets = BigInt(item.assets);
       console.log(`    - ${vaultName}: ${formatUnits(assets, decimals)} pyUSD`);

@@ -5,7 +5,7 @@ import React from 'react';
 import styled from 'styled-components';
 import { useChainId } from 'wagmi';
 
-import { CHAIN_ID_TO_NETWORK, SupportedNetwork } from '../types/networks';
+import { CHAIN_ID_TO_NETWORK, type SupportedNetwork } from '../types/networks';
 
 const NavBarWrapper = styled.div`
   display: flex;
@@ -67,6 +67,7 @@ const NavBar: React.FC<NavBarProps> = ({ currentNetwork, onNetworkSwitch }) => {
 
   // Set mounted flag after initial render to prevent hydration mismatches
   React.useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- Hydration marker prevents SSR mismatch.
     setHasMounted(true);
   }, []);
 
@@ -217,7 +218,7 @@ const NavBar: React.FC<NavBarProps> = ({ currentNetwork, onNetworkSwitch }) => {
                               }}
                             >
                               {chain.iconUrl && (
-                                /* eslint-disable-next-line @next/next/no-img-element */
+                                // oxlint-disable-next-line nextjs/no-img-element -- Chain icons use dynamic sources.
                                 <img
                                   alt={chain.name ?? 'Chain icon'}
                                   src={chain.iconUrl}

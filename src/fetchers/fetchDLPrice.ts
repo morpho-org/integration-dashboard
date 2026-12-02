@@ -1,7 +1,7 @@
 import { getAddress } from 'viem';
 
 import { getDefiLlamaChainName } from '../config/chains';
-import { AssetPriceInfoDL, DefiLlamaResponse } from '../utils/types';
+import { type AssetPriceInfoDL, type DefiLlamaResponse } from '../utils/types';
 import { getCurrentTimestamp } from '../utils/utils';
 
 /**
