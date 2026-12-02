@@ -39,14 +39,20 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
     "organize-imports": "organize-imports-cli tsconfig.json",
     "test:target-utilization": "node --test scripts/target-utilization-alignment.test.mjs"
   },
   "devDependencies": {
+    "@morpho-org/lint-config": "1.0.2",
     "autoprefixer": "^10.4.20",
     "eslint": "^9.39.2",
     "eslint-config-next": "^16.4.3",
     "organize-imports-cli": "^0.10.0",
+    "oxfmt": "0.79.0",
+    "oxlint": "1.94.0",
+    "oxlint-tsgolint": "7.0.2008",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.13",
     "typescript": "^5.5.2"
