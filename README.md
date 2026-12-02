@@ -1,5 +1,6 @@
 # Morpho Integration Dashboard
 
+<!-- Devin repository access test; safe to remove. -->
 A Next.js dashboard for Morpho integration and manual reallocation operations.
 
 ## Getting Started
